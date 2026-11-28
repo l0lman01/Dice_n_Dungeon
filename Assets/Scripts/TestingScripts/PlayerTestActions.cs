@@ -27,6 +27,10 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private float attackCooldown = 0.5f;
     [SerializeField] private LayerMask enemyLayers;
 
+    [Header("Attack Hitbox Visualization")]
+    [SerializeField] private GameObject attackHitboxVisual;
+    [SerializeField] private float hitboxDisplayDuration = 0.2f;
+
     [Header("Dodge")]
     [SerializeField] private float dodgeDistance = 2.5f;
     [SerializeField] private float dodgeDuration = 0.3f;
@@ -91,6 +95,9 @@ public class PlayerActions : MonoBehaviour
             Vector3.up * attackHeight +
             transform.forward * attackRange;
 
+        // Affichage temporaire de la hitbox
+        ShowAttackHitbox(attackCenter);
+
         Collider[] hitColliders = Physics.OverlapSphere(
             attackCenter,
             attackRadius,
@@ -120,6 +127,29 @@ public class PlayerActions : MonoBehaviour
         yield return new WaitForSeconds(attackCooldown);
 
         canAttack = true;
+    }
+
+    private void ShowAttackHitbox(Vector3 position)
+    {
+        if (attackHitboxVisual == null)
+            return;
+
+        attackHitboxVisual.transform.position = position;
+
+        attackHitboxVisual.transform.localScale =
+            Vector3.one * attackRadius * 2f;
+
+        attackHitboxVisual.SetActive(true);
+
+        StartCoroutine(HideAttackHitbox());
+    }
+
+    private IEnumerator HideAttackHitbox()
+    {
+        yield return new WaitForSeconds(hitboxDisplayDuration);
+
+        if (attackHitboxVisual != null)
+            attackHitboxVisual.SetActive(false);
     }
 
     // --------------------------------------------------
