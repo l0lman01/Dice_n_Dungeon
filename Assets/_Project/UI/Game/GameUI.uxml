@@ -15,7 +15,7 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="bars" class="hud__bars">
-                    <ui:ProgressBar name="healthBar" title="HP" low-value="0" high-value="1" value="1" class="hud__bar hud__bar--health" style="align-self: stretch;"/>
+                    <ui:ProgressBar name="healthBar" title="HP" low-value="0" high-value="1" value="1" class="hud__bar hud__bar--health"/>
                     <ui:ProgressBar name="rollBar" title="Roll" low-value="0" high-value="1" value="1" class="hud__bar"/>
                     <ui:ProgressBar name="abilityBar" title="Ability" low-value="0" high-value="1" value="1" class="hud__bar"/>
                 </ui:VisualElement>
