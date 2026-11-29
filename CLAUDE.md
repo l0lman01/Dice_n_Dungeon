@@ -24,10 +24,11 @@ Assets/_Project/
   UI/           UI Toolkit, Game.UI.asmdef, namespace DiceNDungeon.UI, one feature folder = .uxml + .uss + controller
     Theme/DiceTheme.tss  shared tokens/styles (assigned in PanelSettings.asset)
     Splash/     "Press F Studio" opening screen: waits for the F key (Menu/PressF), then loads MainMenu
-    MainMenu/   Play / Settings / Quit
+    MainMenu/   Play / Settings / Controls / Credits / Quit
     Shared/     OverlayPanel: base of the plain C# panels (Open/Close/Back, focus)
     Settings/   SettingsPanel.uxml template + SettingsPanel.cs (OverlayPanel), reused by main menu and pause
     Controls/   ControlsPanel (OverlayPanel): key table read from the input actions (InputBindingText), main menu + pause
+    Credits/    CreditsPanel (OverlayPanel): team names live in CreditsPanel.uxml (edit there), main menu
     Game/       GameUI.uxml: HUD (HudController) + pause + game over / victory with RunStats (GameMenusController)
   Editor/       Game.Editor.asmdef (custom inspectors, debug tools; menu Dice n Dungeon > Debug: Kill Player, Win Run)
   Tests/EditMode/ Game.Tests.EditMode.asmdef (NUnit tests for pure C# logic)

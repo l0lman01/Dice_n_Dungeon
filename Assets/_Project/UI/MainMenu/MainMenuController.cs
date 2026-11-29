@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace DiceNDungeon.UI
 {
-    /// <summary>Main menu: Play, Settings, Controls, Quit.</summary>
+    /// <summary>Main menu: Play, Settings, Controls, Credits, Quit.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class MainMenuController : MonoBehaviour
     {
@@ -31,6 +31,7 @@ namespace DiceNDungeon.UI
             play.clicked += () => GameFlow.LoadScene(gameSceneName);
             BindPanelButton(root.Q<Button>("settingsButton"), settings);
             BindPanelButton(root.Q<Button>("controlsButton"), controls);
+            BindPanelButton(root.Q<Button>("creditsButton"), new CreditsPanel(root.Q("creditsPanel"), ShowMenuButtons));
             root.Q<Button>("quitButton").clicked += GameFlow.Quit;
             play.Focus();
         }
