@@ -36,6 +36,7 @@ namespace DiceNDungeon.UI
         private VisualElement gameOver;
         private VisualElement victory;
         private SettingsPanel settings;
+        private ControlsPanel controls;
 
         public bool IsPaused { get; private set; }
         public bool IsRunOver { get; private set; }
@@ -78,10 +79,12 @@ namespace DiceNDungeon.UI
             pauseMenu = root.Q("pauseMenu");
             gameOver = root.Q("gameOver");
             victory = root.Q("victory");
-            settings = new SettingsPanel(root.Q("settingsPanel"), () => Show(pauseMenu, true));
+            settings = new SettingsPanel(root.Q("settingsPanel"), () => BackToPause("pauseSettingsButton"));
+            controls = new ControlsPanel(root.Q("controlsPanel"), () => BackToPause("pauseControlsButton"));
 
             root.Q<Button>("resumeButton").clicked += () => SetPaused(false);
-            root.Q<Button>("pauseSettingsButton").clicked += OpenSettings;
+            root.Q<Button>("pauseSettingsButton").clicked += () => OpenFromPause(settings);
+            root.Q<Button>("pauseControlsButton").clicked += () => OpenFromPause(controls);
             root.Q<Button>("pauseMainMenuButton").clicked += GoToMainMenu;
             root.Q<Button>("pauseQuitButton").clicked += GameFlow.Quit;
             root.Q<Button>("retryButton").clicked += GameFlow.ReloadCurrentScene;
@@ -93,7 +96,8 @@ namespace DiceNDungeon.UI
         private void OnPausePressed()
         {
             if (IsRunOver || settings == null) return;
-            if (settings.IsOpen) settings.Close(); // Esc in settings = Back
+            if (settings.IsOpen) settings.Close(); // Esc in a sub-panel = Back
+            else if (controls.IsOpen) controls.Close();
             else SetPaused(!IsPaused);
         }
 
@@ -107,10 +111,16 @@ namespace DiceNDungeon.UI
             if (paused) pauseMenu.Q<Button>("resumeButton").Focus();
         }
 
-        private void OpenSettings()
+        private void OpenFromPause(OverlayPanel panel)
         {
             Show(pauseMenu, false);
-            settings.Open();
+            panel.Open();
+        }
+
+        private void BackToPause(string focusedButton)
+        {
+            Show(pauseMenu, true);
+            pauseMenu.Q<Button>(focusedButton).Focus();
         }
 
         private void GoToMainMenu() => GameFlow.LoadScene(mainMenuSceneName);
@@ -129,6 +139,7 @@ namespace DiceNDungeon.UI
         {
             if (IsRunOver || screen == null) return; // first ending wins (no victory after death)
             if (settings != null && settings.IsOpen) settings.Close();
+            if (controls != null && controls.IsOpen) controls.Close();
             SetPaused(false);
 
             IsRunOver = true;

@@ -25,9 +25,11 @@ Assets/_Project/
     Theme/DiceTheme.tss  shared tokens/styles (assigned in PanelSettings.asset)
     Splash/     "Press F Studio" opening screen: waits for the F key (Menu/PressF), then loads MainMenu
     MainMenu/   Play / Settings / Quit
-    Settings/   SettingsPanel.uxml template + SettingsPanel.cs (plain C#), reused by main menu and pause
-    Game/       GameUI.uxml: HUD (HudController) + pause + game over (GameMenusController)
-  Editor/       Game.Editor.asmdef (custom inspectors, debug tools)
+    Shared/     OverlayPanel: base of the plain C# panels (Open/Close/Back, focus)
+    Settings/   SettingsPanel.uxml template + SettingsPanel.cs (OverlayPanel), reused by main menu and pause
+    Controls/   ControlsPanel (OverlayPanel): key table read from the input actions (InputBindingText), main menu + pause
+    Game/       GameUI.uxml: HUD (HudController) + pause + game over / victory with RunStats (GameMenusController)
+  Editor/       Game.Editor.asmdef (custom inspectors, debug tools; menu Dice n Dungeon > Debug: Kill Player, Win Run)
   Tests/EditMode/ Game.Tests.EditMode.asmdef (NUnit tests for pure C# logic)
 ```
 Player flow: `PlayerInputReader` -> `PlayerOrientation` (faces camera) -> `PlayerMotor` (moves, can be overridden) ;

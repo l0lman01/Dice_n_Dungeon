@@ -1,0 +1,49 @@
+.controls {
+    min-width: 720px;
+}
+
+.controls__rows {
+    margin-bottom: var(--spacing-md);
+}
+
+.controls__row {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+    border-bottom-width: 1px;
+    border-color: var(--color-panel-border);
+}
+
+.controls__row--header {
+    border-bottom-width: 2px;
+}
+
+.controls__row--header .controls__cell {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--color-text-dim);
+}
+
+.controls__cell {
+    flex-basis: 0;
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+}
+
+.controls__cell--action {
+    flex-grow: 1.4;
+    -unity-text-align: middle-left;
+}
+
+.controls__key {
+    -unity-font-style: bold;
+    color: var(--color-accent);
+}
+
+.controls__key--missing {
+    color: var(--color-text-dim);
+}
+
+.controls__tip {
+    font-size: 18px;
+}
