@@ -20,12 +20,12 @@ namespace DiceNDungeon.Editor
     public static class UISetupMenu
     {
         private const string UiFolder = "Assets/_Project/UI";
-        private const string ScenesFolder = "Assets/_Project/Scenes";
+        private const string ScenesFolder = "Assets/Scenes";
         private const string PanelSettingsPath = UiFolder + "/PanelSettings.asset";
         private const string ThemePath = UiFolder + "/Theme/DiceTheme.tss";
         private const string SplashScenePath = ScenesFolder + "/Splash.unity";
         private const string MainMenuScenePath = ScenesFolder + "/MainMenu.unity";
-        private const string DefaultGameScenePath = "Assets/Scenes/Daniel.unity";
+        private const string DefaultGameScenePath = ScenesFolder + "/Leo.unity";
 
         [MenuItem("Dice n Dungeon/UI/1. Create Splash and Main Menu Scenes")]
         public static void CreateMenuScenes()
@@ -52,7 +52,7 @@ namespace DiceNDungeon.Editor
         [MenuItem("Dice n Dungeon/UI/2. Add Game UI To Open Scene")]
         public static void AddGameUiToOpenScene()
         {
-            var existing = Object.FindFirstObjectByType<GameMenusController>();
+            var existing = Object.FindAnyObjectByType<GameMenusController>();
             if (existing != null)
             {
                 Selection.activeGameObject = existing.gameObject;
@@ -129,7 +129,7 @@ namespace DiceNDungeon.Editor
             Type sensitivityType = Type.GetType("DiceNDungeon.CameraControl.CameraSensitivity, Game.Cinemachine");
             if (axisControllerType == null || sensitivityType == null) return;
 
-            foreach (Object found in Object.FindObjectsByType(axisControllerType, FindObjectsSortMode.None))
+            foreach (Object found in Object.FindObjectsByType(axisControllerType))
             {
                 var go = ((Component)found).gameObject;
                 if (go.GetComponent(sensitivityType) == null) Undo.AddComponent(go, sensitivityType);

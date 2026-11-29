@@ -36,7 +36,7 @@ namespace DiceNDungeon.UI
             input = GetComponent<MenuInputReader>();
             if (playerHealth == null)
             {
-                PlayerDie player = FindFirstObjectByType<PlayerDie>();
+                PlayerDie player = FindAnyObjectByType<PlayerDie>();
                 if (player != null) playerHealth = player.GetComponent<Health>();
             }
         }

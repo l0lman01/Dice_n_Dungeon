@@ -10,7 +10,7 @@ namespace DiceNDungeon.UI
     public class MainMenuController : MonoBehaviour
     {
         [Tooltip("Gameplay scene loaded by Play (must be in Build Profiles scene list).")]
-        [SerializeField] private string gameSceneName = "Daniel"; // scene started by the Play button
+        [SerializeField] private string gameSceneName = "Leo"; // scene started by the Play button
 
         private VisualElement menuButtons;
         private SettingsPanel settings;
