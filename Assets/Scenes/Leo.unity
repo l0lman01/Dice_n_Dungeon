@@ -697,6 +697,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.UI::DiceNDungeon.UI.GameMenusController
   mainMenuSceneName: MainMenu
   playerHealth: {fileID: 0}
+  playerRoll: {fileID: 0}
+  runWonChannel: {fileID: 11400000, guid: a1ac21e13c960a241b9f95237221a261, type: 2}
   lockCursorInGame: 1
 --- !u!114 &543354633
 MonoBehaviour:

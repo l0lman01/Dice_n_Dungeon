@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using DiceNDungeon.Core;
 using DiceNDungeon.Inputs;
 using DiceNDungeon.UI;
 using UnityEditor;
@@ -26,6 +27,7 @@ namespace DiceNDungeon.Editor
         private const string SplashScenePath = ScenesFolder + "/Splash.unity";
         private const string MainMenuScenePath = ScenesFolder + "/MainMenu.unity";
         private const string DefaultGameScenePath = ScenesFolder + "/Leo.unity";
+        public const string RunWonChannelPath = "Assets/_Project/Data/RunWonEvent.asset";
 
         [MenuItem("Dice n Dungeon/UI/1. Create Splash and Main Menu Scenes")]
         public static void CreateMenuScenes()
@@ -55,8 +57,10 @@ namespace DiceNDungeon.Editor
             var existing = Object.FindAnyObjectByType<GameMenusController>();
             if (existing != null)
             {
+                bool wired = AssignRunWonChannel(existing);
                 Selection.activeGameObject = existing.gameObject;
-                Debug.Log("Dice n Dungeon: this scene already has a Game UI.", existing);
+                Debug.Log("Dice n Dungeon: this scene already has a Game UI." +
+                          (wired ? " Assigned the RunWon event channel; save the scene (Ctrl+S)." : ""), existing);
                 return;
             }
 
@@ -66,7 +70,8 @@ namespace DiceNDungeon.Editor
             document.panelSettings = GetOrCreatePanelSettings();
             document.visualTreeAsset = LoadRequired<VisualTreeAsset>(UiFolder + "/Game/GameUI.uxml");
             gameUi.AddComponent<HudController>();
-            gameUi.AddComponent<GameMenusController>(); // also adds MenuInputReader (RequireComponent)
+            var menus = gameUi.AddComponent<GameMenusController>(); // also adds MenuInputReader (RequireComponent)
+            AssignRunWonChannel(menus);
 
             AddCameraSensitivity();
 
@@ -111,6 +116,29 @@ namespace DiceNDungeon.Editor
             AssetDatabase.CreateAsset(panel, PanelSettingsPath);
             AssetDatabase.SaveAssets();
             return panel;
+        }
+
+        private static VoidEventChannel GetOrCreateRunWonChannel()
+        {
+            var channel = AssetDatabase.LoadAssetAtPath<VoidEventChannel>(RunWonChannelPath);
+            if (channel != null) return channel;
+
+            channel = ScriptableObject.CreateInstance<VoidEventChannel>();
+            AssetDatabase.CreateAsset(channel, RunWonChannelPath);
+            AssetDatabase.SaveAssets();
+            return channel;
+        }
+
+        /// <summary>Fills GameMenusController.runWonChannel if empty. Returns true if it changed something.</summary>
+        private static bool AssignRunWonChannel(GameMenusController menus)
+        {
+            var serialized = new SerializedObject(menus);
+            SerializedProperty property = serialized.FindProperty("runWonChannel");
+            if (property.objectReferenceValue != null) return false;
+
+            property.objectReferenceValue = GetOrCreateRunWonChannel();
+            serialized.ApplyModifiedProperties(); // recorded for Undo, marks the scene dirty
+            return true;
         }
 
         /// <summary>Puts the given scenes first (in order) in the Build Profiles scene list, keeping the others.</summary>

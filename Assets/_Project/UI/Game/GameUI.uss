@@ -82,3 +82,29 @@
 .game-over__title {
     color: var(--color-danger);
 }
+
+.victory__title {
+    letter-spacing: 4px;
+}
+
+.run-stats {
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    background-color: var(--color-bg);
+    border-radius: var(--radius);
+}
+
+.run-stats__row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 2px 0;
+}
+
+.run-stats__label {
+    color: var(--color-text-dim);
+}
+
+.run-stats__value {
+    -unity-font-style: bold;
+    color: var(--color-accent);
+}

@@ -34,8 +34,36 @@
             <ui:VisualElement class="panel">
                 <ui:Label text="GAME OVER" class="panel__title game-over__title"/>
                 <ui:Label text="Your die rolled its last face." class="panel__text"/>
+                <ui:VisualElement name="runStats" class="run-stats">
+                    <ui:VisualElement class="run-stats__row">
+                        <ui:Label text="Time survived" class="run-stats__label"/>
+                        <ui:Label name="statTime" text="0:00" class="run-stats__value"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="run-stats__row">
+                        <ui:Label text="Rolls" class="run-stats__label"/>
+                        <ui:Label name="statRolls" text="0" class="run-stats__value"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:Button name="retryButton" text="Retry" class="menu-button"/>
                 <ui:Button name="gameOverMainMenuButton" text="Main menu" class="menu-button menu-button--secondary"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="victory" class="overlay-host overlay is-hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label text="VICTORY" class="panel__title victory__title"/>
+                <ui:Label text="The dungeon is cleared. Fortune favors the die." class="panel__text"/>
+                <ui:VisualElement name="runStats" class="run-stats">
+                    <ui:VisualElement class="run-stats__row">
+                        <ui:Label text="Clear time" class="run-stats__label"/>
+                        <ui:Label name="statTime" text="0:00" class="run-stats__value"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="run-stats__row">
+                        <ui:Label text="Rolls" class="run-stats__label"/>
+                        <ui:Label name="statRolls" text="0" class="run-stats__value"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="playAgainButton" text="Play again" class="menu-button"/>
+                <ui:Button name="victoryMainMenuButton" text="Main menu" class="menu-button menu-button--secondary"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="SettingsPanel" name="settingsPanel" class="overlay-host is-hidden"/>
