@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
+using UnityEditor.Rendering;
 
 public class MapMaker : MonoBehaviour
 {
@@ -15,6 +17,7 @@ public class MapMaker : MonoBehaviour
     public List<GameObject> mapBackgroundModules = new();
 
     private List<List<int>> mapMatrice = new();
+    private List<int[]> keyRooms = new();
 
     public int spacing = 1;
     public int length = 2;
@@ -24,7 +27,6 @@ public class MapMaker : MonoBehaviour
     {
         InsertCheck();
         //Generate keyrooms
-        List<int[]> keyRooms = new();
         for(int i = 0; i < (width * length) / 5; i++)
         {
             int x = Random.Range(0, width);
@@ -36,7 +38,6 @@ public class MapMaker : MonoBehaviour
                 coord[1] = Random.Range(0, length - 1);
             }
             keyRooms.Add(coord);
-            //print("x = " + x + " | y = "+y);
         }
 
         for (int matriceX = 0; matriceX < length; matriceX++)
@@ -45,11 +46,11 @@ public class MapMaker : MonoBehaviour
 
             for(int matriceY = 0; matriceY < width; matriceY++)
             {
-                print(""+matriceX+" - "+startPosX+ "|" + matriceY + " - " + startPosY);
+                //print(""+matriceX+" - "+startPosX+ "|" + matriceY + " - " + startPosY);
                 if (startPosX == matriceX && startPosY == matriceY)
                 {
                     alist.Add(1);
-                    print("start was been added");
+                    //print("start was been added");
                 }
                 else if (endPosX == matriceX && endPosY == matriceY)
                 {
@@ -102,25 +103,18 @@ public class MapMaker : MonoBehaviour
     {
         int cordX = 0;
         int cordY = 0;
-        //print(mapMatrice.Count);
-        //print(mapMatrice[0].Count);
-        //print("----Collums NB " + mapMatrice.Count);
+
+        AddMainPath();
+
         foreach (List<int> collum in mapMatrice)
         {
-            //print("----Row NB "+ collum.Count);
             foreach (int modValue in collum)
             {
-                if (modValue != 255)
-                {
-                    //print("coord x:" + cordX + "|y:" + cordY + " - value:" + modValue);
-                }
-
                 switch (modValue)
                 {
                     //Start
                     case 1:
                         Instantiate(mapStart, new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
-                        print("Start Added");
                         break;
                     //End
                     case 2:
@@ -152,6 +146,137 @@ public class MapMaker : MonoBehaviour
             }
             ++cordX;
             cordY = 0;
+        }
+
+        void AddMainPath(){
+            List<int[]> MainPathCoord = new();
+            MainPathCoord.Add(new int[] { startPosX, startPosY });
+            if (keyRooms.Count > 0)
+            {
+                for(int i = 0; i <  5 /*keyRooms.Count/Random.Range(3,5)*/; i++)
+                {
+                    MainPathCoord.Add(keyRooms[i]);
+                }
+            }
+            MainPathCoord.Add(new int[] { endPosX, endPosY });
+
+            for(int i = 0; i < MainPathCoord.Count - 1; i++)
+            {
+                //print(MainPathCoord[i][0] + " " + MainPathCoord[i + 1][0]   );
+                MakePath(MainPathCoord[i], MainPathCoord[i+1]);
+            }
+            
+        }
+        void MakePath(int[] coord1, int[] coord2)
+        {
+            bool pathNotComplete = true;
+            int[] currentCoord = new int[] { coord1[0], coord1[1] };
+            print(currentCoord[0] + " " + currentCoord[1]);
+
+
+            while (pathNotComplete)
+            {
+                string[] posCoord = new string[]{ "Unchanged", "Unchanged" };
+                
+                int compairX = coord1[0] - coord2[0];
+                int compairY = coord1[0] - coord2[0];
+
+                if (compairX > 0)
+                {
+                    --currentCoord[0];
+                    posCoord[0] = "Minus";
+                }
+                if (compairX < 0)
+                {
+                    ++currentCoord[0];
+                    posCoord[0] = "Plus";
+                }
+
+                if (compairY > 0)
+                {
+                    --currentCoord[1];
+                    posCoord[1] = "Minus";
+                }
+                if (compairY < 0)
+                {
+                    ++currentCoord[1];
+                    posCoord[1] = "Plus";
+                }
+
+                if(!posCoord.Contains("Unchanged"))
+                {
+                    if (posCoord[0] == "Minus")
+                    {
+                        if (posCoord[1] == "Minus")
+                        {
+                            int x = Random.Range(0, 1);
+                            if (x == 0)
+                            {
+                                ++currentCoord[0];
+                            }
+                            else
+                            {
+                                ++currentCoord[1];
+                            }
+                        }
+                        else
+                        {
+                            int x = Random.Range(0, 1);
+                            if (x == 0)
+                            {
+                                ++currentCoord[0];
+                            }
+                            else
+                            {
+                                --currentCoord[1];
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (posCoord[1] == "Minus")
+                        {
+                            int x = Random.Range(0, 1);
+                            if (x == 0)
+                            {
+                                --currentCoord[0];
+                            }
+                            else
+                            {
+                                ++currentCoord[1];
+                            }
+                        }
+                        else
+                        {
+                            int x = Random.Range(0, 1);
+                            if (x == 0)
+                            {
+                                --currentCoord[0];
+                            }
+                            else
+                            {
+
+                            }
+                            {
+                                --currentCoord[1];
+                            }
+                        }
+                    }
+                }
+
+                print("Room coord " + currentCoord[0] + " " + currentCoord[1]);
+                print(mapMatrice[currentCoord[0]][currentCoord[1]]);
+                if (mapMatrice[currentCoord[0]][currentCoord[1]] == 255)
+                {
+                    mapMatrice[currentCoord[0]][currentCoord[1]] = 4;
+                }
+
+
+                if (currentCoord[0] == coord2[0] && currentCoord[1] == coord2[1])
+                {
+                    pathNotComplete = false;
+                }
+            }
         }
     }
 }
