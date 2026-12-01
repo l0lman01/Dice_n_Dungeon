@@ -1014,13 +1014,17 @@ MonoBehaviour:
   mapEnd: {fileID: 897042096}
   endPosX: -1
   endPosY: -1
+  mapStartModule: {fileID: 1135526390}
+  mapEndModule: {fileID: 897042096}
   mapModules:
+  - {fileID: 1889074790}
+  KeyModules:
   - {fileID: 1093916091}
   mapBackgroundModules:
   - {fileID: 1736921311}
   spacing: 2
-  length: 5
-  width: 5
+  length: 7
+  width: 7
 --- !u!4 &2141788472
 Transform:
   m_ObjectHideFlags: 0

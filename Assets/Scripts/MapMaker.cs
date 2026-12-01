@@ -15,6 +15,7 @@ public class MapMaker : MonoBehaviour
     public GameObject mapStartModule;
     public GameObject mapEndModule;
     public List<GameObject> mapModules = new();
+    public List<GameObject> KeyModules = new();
     public List<GameObject> mapBackgroundModules = new();
 
     //private MatriceMap mapMatrice;
@@ -46,7 +47,7 @@ public class MapMaker : MonoBehaviour
         
         //Generate keyrooms
         List<Module> keyRooms = new();
-        for (int i = 0; i < (width * length) / 5; i++)
+        for (int i = 0; i < (width * length) / 9; i++)
         {
             Module module = new();
             module.position.X = Random.Range(0, width);
@@ -60,6 +61,34 @@ public class MapMaker : MonoBehaviour
             }
             //keyRooms.Add(module);
             mapMatrice.GetModule(module.position.X, module.position.Y).classification = 3;
+            keyRooms.Add(module);
+        }
+        mapMatrice.DebugMap();
+
+        //Add Connecting Rooms
+        List<Module> mainPath = new();
+        mainPath.Add(mapMatrice.GetModule(startPosX, startPosY));
+        if(keyRooms.Count > 0)
+        {
+            for(int i = 0; i < keyRooms.Count / 3; i++)
+            {
+                //int rand = Random.Range(0, keyRooms.Count);
+                mainPath.Add(keyRooms[i]);
+            }
+        }
+        mainPath.Add(mapMatrice.GetModule(endPosX, endPosY));
+
+        for (int i = 0; i < mainPath.Count - 1; i++)
+        {
+            MakePath(mapMatrice, mainPath[i], mainPath[i+1]);
+        }
+        /*foreach (Module module in mainPath)
+        {
+            keyRooms.Remove(module);
+        }*/
+        for (int i = 0; i < keyRooms.Count; i++)
+        {
+            MakePath(mapMatrice, keyRooms[i], mainPath[Random.Range(0, mainPath.Count)]);
         }
         mapMatrice.DebugMap();
 
@@ -102,6 +131,72 @@ public class MapMaker : MonoBehaviour
         }
     }
 
+    void MakePath(MatriceMap matriceMap, Module m1, Module m2)
+    {
+        MatricePos currentCoord = m1.position;
+
+        //string Xpos = "Unchanged";
+        //string Ypos = "Unchanged";
+        //print(m1.position.X + " " + m1.position.Y);
+        //print(m2.position.X + " " + m2.position.Y);
+
+        bool searching = true;
+        int safety = 0;
+        while (searching)
+        {
+            if(currentCoord == m2.position || safety > 100)
+            {
+                searching = false;
+            }
+            ++safety;
+            int diffX = currentCoord.X - m2.position.X;
+            int diffY = currentCoord.Y - m2.position.Y;
+
+            //if (diffX > 0) Xpos = "Minus";
+            //if (diffX < 0) Xpos = "Plus";
+            //if (diffY > 0) Ypos = "Minus";
+            //if (diffY < 0) Ypos = "Plus";
+
+            if (diffX < 0) ++currentCoord.X;
+            else if(diffX > 0) --currentCoord.X;
+            if (diffY < 0) ++currentCoord.Y;
+            else if (diffY > 0) --currentCoord.Y;
+            
+            if (diffX != 0 && diffY != 0)
+            {
+                int coinFlip = Random.Range(0, 2);
+                //print(coinFlip);
+
+                if (diffX < 0 && diffY < 0)
+                {
+                    if (coinFlip == 0) --currentCoord.X;
+                    else --currentCoord.Y;
+                }
+                if (diffX > 0 && diffY < 0)
+                {
+                    if (coinFlip == 0) ++currentCoord.X;
+                    else --currentCoord.Y;
+                }
+                if (diffX < 0 && diffY > 0)
+                {
+                    if (coinFlip == 0) --currentCoord.X;
+                    else ++currentCoord.Y;
+                }
+                if (diffX > 0 && diffY > 0)
+                {
+                    if (coinFlip == 0) ++currentCoord.X;
+                    else ++currentCoord.Y;
+                }
+            }
+
+            if (matriceMap.GetModule(currentCoord.X, currentCoord.Y).classification == 255)
+            {
+                matriceMap.GetModule(currentCoord.X, currentCoord.Y).classification = 4;
+            }
+        }
+
+    }
+
     void MapCreation(MatriceMap mapMatrice)
     {
         int cordX = 0;
@@ -123,7 +218,7 @@ public class MapMaker : MonoBehaviour
                         break;
                     //Keyroom
                     case 3:
-                        Instantiate(mapModules[Random.Range(0, mapModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(KeyModules[Random.Range(0, mapModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Room
                     case 4:
@@ -149,6 +244,8 @@ public class MapMaker : MonoBehaviour
             cordY = 0;
         }
     }
+
+
 
     public class MatriceMap
     {
