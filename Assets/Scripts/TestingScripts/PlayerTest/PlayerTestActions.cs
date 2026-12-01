@@ -90,10 +90,20 @@ public class PlayerActions : MonoBehaviour
 
         StartCoroutine(AttackCooldown());
 
+        // Récupère la direction horizontale de la caméra
+        Vector3 attackDirection = cameraTransform.forward;
+
+        // Ignore l'inclinaison verticale de la caméra
+        attackDirection.y = 0f;
+
+        // Normalise la direction
+        attackDirection.Normalize();
+
+        // Calcule le centre de la zone d'attaque
         Vector3 attackCenter =
             transform.position +
             Vector3.up * attackHeight +
-            transform.forward * attackRange;
+            attackDirection * attackRange;
 
         // Affichage temporaire de la hitbox
         ShowAttackHitbox(attackCenter);
@@ -116,7 +126,18 @@ public class PlayerActions : MonoBehaviour
                 continue;
 
             damagedTargets.Add(target);
+
+            // Applique les dégâts
             target.TakeDamage(attackDamage);
+
+            // Applique le knockback si la cible possède EnemyMovement
+            EnemyMovement enemyMovement =
+                hit.GetComponentInParent<EnemyMovement>();
+
+            if (enemyMovement != null)
+            {
+                enemyMovement.ApplyKnockback(transform.position);
+            }
         }
     }
 
