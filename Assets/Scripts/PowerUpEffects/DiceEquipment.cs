@@ -8,21 +8,19 @@ public class DiceEquipment : MonoBehaviour
     public const int FaceCount = 6;
 
     [Header("Equipment")]
-    [SerializeField]
-    private EffectData[] equippedEffects =
-        new EffectData[FaceCount];
+    private EquippedEffect[] equippedEffects =
+        new EquippedEffect[FaceCount];
 
     public event Action<int, EffectData> OnEquipmentChanged;
 
-    public EffectData[] EquippedEffects => equippedEffects;
+    public EquippedEffect[] EquippedEffects => equippedEffects;
 
-    private void Awake()
+    private void Update()
     {
-        // Garantit l'existence de six emplacements.
-        if (equippedEffects == null ||
-            equippedEffects.Length != FaceCount)
+        for (int i = 0; i < FaceCount; i++)
         {
-            Array.Resize(ref equippedEffects, FaceCount);
+            if (equippedEffects[i] != null)
+                equippedEffects[i].Tick(Time.deltaTime);
         }
     }
 
@@ -35,9 +33,42 @@ public class DiceEquipment : MonoBehaviour
         if (newEffect == null)
             return -1;
 
+        // Vérifie si le pouvoir est déjà équipé.
+        for (int i = 0; i < FaceCount; i++)
+        {
+            EquippedEffect existing = equippedEffects[i];
+
+            if (existing == null || existing.Data != newEffect)
+                continue;
+
+            // Un passif déjà équipé gagne un niveau.
+            if (newEffect.Type == EffectType.Passive)
+            {
+                if (existing.Upgrade())
+                {
+                    Debug.Log(
+                        $"{newEffect.EffectName} upgraded to level {existing.Level}."
+                    );
+                }
+                else
+                {
+                    Debug.Log(
+                        $"{newEffect.EffectName} is already at maximum level."
+                    );
+                }
+            }
+            else
+            {
+                Debug.Log(
+                    $"{newEffect.EffectName} is already equipped."
+                );
+            }
+
+            return i;
+        }
+
         List<int> freeSlots = new List<int>();
 
-        // Recherche des faces libres.
         for (int i = 0; i < FaceCount; i++)
         {
             if (equippedEffects[i] == null)
@@ -48,7 +79,6 @@ public class DiceEquipment : MonoBehaviour
 
         if (freeSlots.Count > 0)
         {
-            // Priorité aux emplacements libres.
             int randomIndex = UnityEngine.Random.Range(
                 0,
                 freeSlots.Count
@@ -58,17 +88,17 @@ public class DiceEquipment : MonoBehaviour
         }
         else
         {
-            // Toutes les faces sont occupées :
-            // remplacement aléatoire.
             selectedSlot = UnityEngine.Random.Range(
                 0,
                 FaceCount
             );
         }
 
-        EffectData replacedEffect = equippedEffects[selectedSlot];
+        EffectData replacedEffect =
+            equippedEffects[selectedSlot]?.Data;
 
-        equippedEffects[selectedSlot] = newEffect;
+        equippedEffects[selectedSlot] =
+            new EquippedEffect(newEffect);
 
         OnEquipmentChanged?.Invoke(
             selectedSlot,
@@ -88,7 +118,7 @@ public class DiceEquipment : MonoBehaviour
     // ACCESS
     // --------------------------------------------------
 
-    public EffectData GetEffectOnFace(int faceIndex)
+    public EquippedEffect GetEquippedEffect(int faceIndex)
     {
         if (!IsValidFaceIndex(faceIndex))
             return null;
@@ -96,9 +126,22 @@ public class DiceEquipment : MonoBehaviour
         return equippedEffects[faceIndex];
     }
 
+    public EffectData GetEffectOnFace(int faceIndex)
+    {
+        return GetEquippedEffect(faceIndex)?.Data;
+    }
+
+    public EffectData GetEffectOnFaceNumber(int faceNumber)
+    {
+        if (faceNumber < 1 || faceNumber > FaceCount)
+            return null;
+
+        return GetEffectOnFace(faceNumber - 1);
+    }
+
     public bool IsFaceOccupied(int faceIndex)
     {
-        return GetEffectOnFace(faceIndex) != null;
+        return GetEquippedEffect(faceIndex) != null;
     }
 
     public bool HasFreeSlot()
@@ -115,13 +158,5 @@ public class DiceEquipment : MonoBehaviour
     private bool IsValidFaceIndex(int faceIndex)
     {
         return faceIndex >= 0 && faceIndex < FaceCount;
-    }
-
-    public EffectData GetEffectOnFaceNumber(int faceNumber)
-    {
-        if (faceNumber < 1 || faceNumber > FaceCount)
-            return null;
-
-        return equippedEffects[faceNumber - 1];
     }
 }

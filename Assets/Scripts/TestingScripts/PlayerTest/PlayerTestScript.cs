@@ -5,9 +5,6 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerTestInputHandler))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Game Mode")]
-    [SerializeField] private GameModeSwitcher gameModeSwitcher;
-
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 5f;
 
@@ -17,6 +14,9 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Camera")]
     [SerializeField] private Transform cameraTransform;
+
+    [Header("Stats")]
+    [SerializeField] private PlayerStats playerStats;
 
     private Rigidbody rb;
     private PlayerTestInputHandler inputHandler;
@@ -30,6 +30,8 @@ public class PlayerMovement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         inputHandler = GetComponent<PlayerTestInputHandler>();
+        if (playerStats == null)
+            playerStats = GetComponent<PlayerStats>();
     }
 
     private void Update()
@@ -40,13 +42,7 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         Move();
-
-        // En troisième personne, PlayerMovement gère la rotation.
-        // En isométrique, PlayerAim s'en charge.
-        if (gameModeSwitcher != null && gameModeSwitcher.IsThirdPerson)
-        {
-            Rotate();
-        }
+        Rotate();
     }
 
     public void SetDodging(bool value)
@@ -61,21 +57,18 @@ public class PlayerMovement : MonoBehaviour
 
         Vector2 input = inputHandler.MoveInput;
 
-        // Orientation horizontale de la caméra
         Vector3 cameraForward = cameraTransform.forward;
         Vector3 cameraRight = cameraTransform.right;
 
         cameraForward.y = 0f;
         cameraRight.y = 0f;
 
-        // Protection contre une caméra presque verticale
         if (cameraForward.sqrMagnitude < 0.001f)
             return;
 
         cameraForward.Normalize();
         cameraRight.Normalize();
 
-        // Déplacement relatif à la caméra
         movementDirection =
             cameraForward * input.y +
             cameraRight * input.x;
@@ -83,11 +76,6 @@ public class PlayerMovement : MonoBehaviour
         movementDirection =
             Vector3.ClampMagnitude(movementDirection, 1f);
 
-        // Orientation uniquement nécessaire en troisième personne
-        if (gameModeSwitcher == null || !gameModeSwitcher.IsThirdPerson)
-            return;
-
-        // Détection d'une diagonale
         bool isDiagonal =
             Mathf.Abs(input.x) > diagonalInputThreshold &&
             Mathf.Abs(input.y) > diagonalInputThreshold;
@@ -95,20 +83,12 @@ public class PlayerMovement : MonoBehaviour
         if (isDiagonal)
         {
             if (input.y > 0f)
-            {
-                // Diagonale avant : face vers le déplacement
                 facingDirection = movementDirection;
-            }
             else
-            {
-                // Diagonale arrière : dos vers le déplacement
                 facingDirection = -movementDirection;
-            }
         }
         else
         {
-            // Déplacement simple ou absence d'input :
-            // orientation alignée avec la caméra
             facingDirection = cameraForward;
         }
     }
@@ -118,8 +98,12 @@ public class PlayerMovement : MonoBehaviour
         if (IsDodging)
             return;
 
+        float currentMoveSpeed = playerStats != null
+            ? playerStats.MoveSpeed
+            : moveSpeed;
+
         Vector3 movement =
-            movementDirection * moveSpeed * Time.fixedDeltaTime;
+            movementDirection * currentMoveSpeed * Time.fixedDeltaTime;
 
         rb.MovePosition(rb.position + movement);
     }
