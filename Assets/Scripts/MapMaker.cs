@@ -38,13 +38,13 @@ public class MapMaker : MonoBehaviour
         InsertCheck();
 
         MatriceMap mapMatrice = new(width, length);
-        mapMatrice.DebugMap();
+        //mapMatrice.DebugMap();
         //Establish Start
         mapMatrice.GetModule(startPosX, startPosY).classification = 1;
         //Establish End
         mapMatrice.GetModule(endPosX, endPosY).classification = 2;
 
-        mapMatrice.DebugMap();
+        //mapMatrice.DebugMap();
         
         //Generate keyrooms
         List<Module> keyRooms = new();
@@ -91,7 +91,7 @@ public class MapMaker : MonoBehaviour
         {
             MakePath(mapMatrice, keyRooms[i], mainPath[Random.Range(0, mainPath.Count)]);
         }
-        mapMatrice.DebugMap();
+        //mapMatrice.DebugMap();
 
 
         MapCreation(mapMatrice);
