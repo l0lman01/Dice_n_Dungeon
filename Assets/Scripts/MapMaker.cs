@@ -15,6 +15,7 @@ public class MapMaker : MonoBehaviour
     public GameObject mapStartModule;
     public GameObject mapEndModule;
     public List<GameObject> mapModules = new();
+    public int keyModuleAmount = -1;
     public List<GameObject> KeyModules = new();
     public List<GameObject> mapBackgroundModules = new();
 
@@ -47,7 +48,7 @@ public class MapMaker : MonoBehaviour
         
         //Generate keyrooms
         List<Module> keyRooms = new();
-        for (int i = 0; i < (width * length) / 9; i++)
+        for (int i = 0; i < keyModuleAmount; i++)
         {
             Module module = new();
             module.position.X = Random.Range(0, width);
@@ -128,6 +129,11 @@ public class MapMaker : MonoBehaviour
         if(spacing < 1)
         {
             spacing = 1;
+        }
+
+        if(keyModuleAmount < 0)
+        {
+            keyModuleAmount = 0;
         }
     }
 

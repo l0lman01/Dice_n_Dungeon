@@ -1018,6 +1018,7 @@ MonoBehaviour:
   mapEndModule: {fileID: 897042096}
   mapModules:
   - {fileID: 1889074790}
+  keyModuleAmount: 5
   KeyModules:
   - {fileID: 1093916091}
   mapBackgroundModules:
