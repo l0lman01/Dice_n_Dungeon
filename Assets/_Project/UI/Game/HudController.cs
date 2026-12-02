@@ -37,9 +37,9 @@ namespace DiceNDungeon.UI
 
         private void Awake()
         {
-            if (playerDie == null) playerDie = FindFirstObjectByType<PlayerDie>();
-            if (playerRoll == null) playerRoll = FindFirstObjectByType<PlayerRoll>();
-            if (playerAbilities == null) playerAbilities = FindFirstObjectByType<PlayerAbilities>();
+            if (playerDie == null) playerDie = FindAnyObjectByType<PlayerDie>();
+            if (playerRoll == null) playerRoll = FindAnyObjectByType<PlayerRoll>();
+            if (playerAbilities == null) playerAbilities = FindAnyObjectByType<PlayerAbilities>();
             if (playerHealth == null && playerDie != null) playerHealth = playerDie.GetComponent<Health>();
         }
 

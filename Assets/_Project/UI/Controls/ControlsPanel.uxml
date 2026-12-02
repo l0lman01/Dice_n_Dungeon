@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="ControlsPanel.uss" />
+    <ui:VisualElement name="controlsRoot" class="overlay">
+        <ui:VisualElement class="panel controls">
+            <ui:Label text="Controls" class="panel__title" />
+            <ui:VisualElement class="controls__row controls__row--header">
+                <ui:Label text="Action" class="controls__cell controls__cell--action" />
+                <ui:Label text="Keyboard &amp; Mouse" class="controls__cell" />
+                <ui:Label text="Gamepad" class="controls__cell" />
+            </ui:VisualElement>
+            <ui:VisualElement name="controlsRows" class="controls__rows" />
+            <ui:Label text="Roll to dodge. The face you land on gives you its power." class="panel__text controls__tip" />
+            <ui:Button name="controlsBackButton" text="Back" class="menu-button menu-button--secondary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
