@@ -1,124 +1,245 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 public class MapMaker : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public List<GameObject> mapModules = new();
+    public GameObject mapStart;
+    public int startPosX = -1;
+    public int startPosY = -1;
+    public GameObject mapEnd;
+    public int endPosX = -1;
+    public int endPosY = -1;
 
-    private List<List<int>> mapMatrice = new();
+    public GameObject mapStartModule;
+    public GameObject mapEndModule;
+    public List<GameObject> mapModules = new();
+    public int keyModuleAmount = -1;
+    public List<GameObject> KeyModules = new();
+    public List<GameObject> mapBackgroundModules = new();
+
+    //private MatriceMap mapMatrice;
 
     public int spacing = 1;
-    public int length = 2;
-    public int width = 1;
+    public int length = -1;
+    public int width = -1;
 
-    public int[] startPos = new int[2];
-    public int[] endPos = new int[2];
-        
     void Start()
     {
-        if (startPos.Length < 2)
-        {
-            startPos = new int[2] { Random.Range(0, width), 0 };
-        }
-        if (endPos.Length < 2)
-        {
-            endPos = new int[2] { Random.Range(0, width), length - 1 };
-        }
+        /*
+         * Nomenclature Rules:
+         * Sart = 1
+         * End = 2
+         * Keyrooms = 3
+         * Rooms = 4
+         */
 
+        InsertCheck();
+
+        MatriceMap mapMatrice = new(width, length);
+        //mapMatrice.DebugMap();
+        //Establish Start
+        mapMatrice.GetModule(startPosX, startPosY).classification = 1;
+        //Establish End
+        mapMatrice.GetModule(endPosX, endPosY).classification = 2;
+
+        //mapMatrice.DebugMap();
+        
         //Generate keyrooms
-        List<int[]> keyRooms = new();
-        print("Nb of tiles: " + width * length);
-        for(int i = 0; i < (width * length) / 5; i++)
+        List<Module> keyRooms = new();
+        for (int i = 0; i < keyModuleAmount; i++)
         {
-            int x = Random.Range(0, width);
-            int y = Random.Range(0, length);
-            int[] coord = { x, y };
-            while ((x == startPos[0] && y == startPos[1]) || (x == endPos[0] && y == endPos[1]) || keyRooms.Contains(coord))
+            Module module = new();
+            module.position.X = Random.Range(0, width);
+            module.position.Y = Random.Range(0, length);
+            while ((module.position.X == startPosX && module.position.Y == startPosY)
+                || (module.position.X == endPosX && module.position.Y == endPosY)
+                || keyRooms.Contains(module))
             {
-                coord[0] = Random.Range(0, width); 
-                coord[1] = Random.Range(0, length);
+                module.position.X = Random.Range(0, width);
+                module.position.Y = Random.Range(0, length);
             }
-            keyRooms.Add(coord);
-            //print("x = " + x + " | y = "+y);
+            //keyRooms.Add(module);
+            mapMatrice.GetModule(module.position.X, module.position.Y).classification = 3;
+            keyRooms.Add(module);
         }
+        mapMatrice.DebugMap();
 
-        for (int matriceX = 0; matriceX < length; matriceX++)
+        //Add Connecting Rooms
+        List<Module> mainPath = new();
+        mainPath.Add(mapMatrice.GetModule(startPosX, startPosY));
+        if(keyRooms.Count > 0)
         {
-            List<int> alist = new();
-
-            for(int matriceY = 0; matriceY < width; matriceY++)
+            for(int i = 0; i < keyRooms.Count / 3; i++)
             {
-                if(startPos[0] == matriceX && startPos[1] == matriceY)
-                {
-                    alist.Add(1);
-                }
-                else if (endPos[0] == matriceX && endPos[1] == matriceY)
-                {
-                    alist.Add(2);
-                }
-                else
-                {
-                    //TO BE OPTIMISED
-                    bool foundKeyRoom = false;
-                    foreach (int[] pos in keyRooms)
-                    {
-                        if (pos[0] == matriceX && pos[1] == matriceY)
-                        {
-                            alist.Add(3);
-                            foundKeyRoom = true;
-                        }
-                    }
-                    if (foundKeyRoom == false)
-                    {
-                        alist.Add(255);
-                    }
-                }
+                //int rand = Random.Range(0, keyRooms.Count);
+                mainPath.Add(keyRooms[i]);
             }
-            mapMatrice.Add(alist);
         }
+        mainPath.Add(mapMatrice.GetModule(endPosX, endPosY));
 
-        MapCreation();
+        for (int i = 0; i < mainPath.Count - 1; i++)
+        {
+            MakePath(mapMatrice, mainPath[i], mainPath[i+1]);
+        }
+        /*foreach (Module module in mainPath)
+        {
+            keyRooms.Remove(module);
+        }*/
+        for (int i = 0; i < keyRooms.Count; i++)
+        {
+            MakePath(mapMatrice, keyRooms[i], mainPath[Random.Range(0, mainPath.Count)]);
+        }
+        //mapMatrice.DebugMap();
+
+
+        MapCreation(mapMatrice);
+        //Add Nomenclature
     }
 
-    void MapCreation()
+    void InsertCheck()
+    {
+        if (startPosX < 0)
+        {
+            startPosX = Random.Range(0, width - 1);
+        }
+        if (startPosY < 0)
+        {
+            startPosY = 0;
+        }
+        if (endPosX < 0)
+        {
+            endPosX = Random.Range(0, width - 1);
+        }
+        if (endPosY < 0)
+        {
+            endPosY = length - 1;
+        }
+
+        if(length < 1)
+        {
+            length = 2;
+        }
+        if (width < 0)
+        {
+            width = 1;
+        }
+
+        if(spacing < 1)
+        {
+            spacing = 1;
+        }
+
+        if(keyModuleAmount < 0)
+        {
+            keyModuleAmount = 0;
+        }
+    }
+
+    void MakePath(MatriceMap matriceMap, Module m1, Module m2)
+    {
+        MatricePos currentCoord = m1.position;
+
+        //string Xpos = "Unchanged";
+        //string Ypos = "Unchanged";
+        //print(m1.position.X + " " + m1.position.Y);
+        //print(m2.position.X + " " + m2.position.Y);
+
+        bool searching = true;
+        int safety = 0;
+        while (searching)
+        {
+            if(currentCoord == m2.position || safety > 100)
+            {
+                searching = false;
+            }
+            ++safety;
+            int diffX = currentCoord.X - m2.position.X;
+            int diffY = currentCoord.Y - m2.position.Y;
+
+            //if (diffX > 0) Xpos = "Minus";
+            //if (diffX < 0) Xpos = "Plus";
+            //if (diffY > 0) Ypos = "Minus";
+            //if (diffY < 0) Ypos = "Plus";
+
+            if (diffX < 0) ++currentCoord.X;
+            else if(diffX > 0) --currentCoord.X;
+            if (diffY < 0) ++currentCoord.Y;
+            else if (diffY > 0) --currentCoord.Y;
+            
+            if (diffX != 0 && diffY != 0)
+            {
+                int coinFlip = Random.Range(0, 2);
+                //print(coinFlip);
+
+                if (diffX < 0 && diffY < 0)
+                {
+                    if (coinFlip == 0) --currentCoord.X;
+                    else --currentCoord.Y;
+                }
+                if (diffX > 0 && diffY < 0)
+                {
+                    if (coinFlip == 0) ++currentCoord.X;
+                    else --currentCoord.Y;
+                }
+                if (diffX < 0 && diffY > 0)
+                {
+                    if (coinFlip == 0) --currentCoord.X;
+                    else ++currentCoord.Y;
+                }
+                if (diffX > 0 && diffY > 0)
+                {
+                    if (coinFlip == 0) ++currentCoord.X;
+                    else ++currentCoord.Y;
+                }
+            }
+
+            if (matriceMap.GetModule(currentCoord.X, currentCoord.Y).classification == 255)
+            {
+                matriceMap.GetModule(currentCoord.X, currentCoord.Y).classification = 4;
+            }
+        }
+
+    }
+
+    void MapCreation(MatriceMap mapMatrice)
     {
         int cordX = 0;
         int cordY = 0;
-        print(mapMatrice.Count);
-        print(mapMatrice[0].Count);
-        print("----Collums NB " + mapMatrice.Count);
-        foreach (List<int> collum in mapMatrice)
-        {
-            print("----Row NB "+ collum.Count);
-            foreach (int modValue in collum)
-            {
-                if (modValue != 255)
-                {
-                    print("coord x:" + cordX + "|y:" + cordY + " - value:" + modValue);
-                }
 
-                switch (modValue)
+        foreach (List<Module> line in mapMatrice.modulesMatrice)
+        {
+            foreach (Module module in line)
+            {
+                switch (module.classification)
                 {
                     //Start
                     case 1:
-                        Instantiate(mapModules[0], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(mapStart, new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //End
                     case 2:
-                        Instantiate(mapModules[1], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(mapEnd, new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Keyroom
                     case 3:
-                        Instantiate(mapModules[2], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(KeyModules[Random.Range(0, mapModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Room
                     case 4:
-                        Instantiate(mapModules[3], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(mapModules[Random.Range(0, mapModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
-                        //Void
+                    //Void
                     case 255:
-                        Instantiate(mapModules[4], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        if (mapBackgroundModules.Count > 0)
+                        {
+                            Instantiate(mapBackgroundModules[Random.Range(0, mapBackgroundModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        }
+                        else
+                        {
+                            Instantiate(mapModules[4], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        }
                         break;
                     default:
                         break;
@@ -127,6 +248,84 @@ public class MapMaker : MonoBehaviour
             }
             ++cordX;
             cordY = 0;
+        }
+    }
+
+
+
+    public class MatriceMap
+    {
+        //public int seed
+        public List<List<Module>> modulesMatrice = new();
+
+        public MatriceMap(int width, int length)
+        {
+            int id = 0;
+
+            for (int i = 0; i < width; i++)
+            {
+                List<Module> temp = new();
+                
+                for (int j = 0; j < length; j++)
+                {
+                    Module temp2 = new();
+                    temp2.id = id;
+                    temp2.classification = 255;
+                    temp2.position = new(i,j);
+                    temp.Add(temp2);
+                    ++id;
+                }
+                modulesMatrice.Add(temp);
+            }
+        }
+
+        public Module GetModule(int X, int Y)
+        {
+            List<Module> temp = modulesMatrice[X];
+            return temp[Y];
+        }
+
+        public void AddToPosition(MatricePos position, int nomemclature)
+        {
+            modulesMatrice[position.X][position.Y].classification = nomemclature;
+        }
+
+        public void DebugMap()
+        {
+            string msg = "";
+            
+            foreach (List<Module> line in modulesMatrice)
+            {
+                foreach(Module module in line)
+                {
+                    msg+="|";
+                    msg+=module.classification.ToString();
+                }
+                msg+="|\n";
+            }
+            print(msg);
+        }
+    }
+    public class Module
+    {
+        public int id;
+        public int classification = -1;
+        public MatricePos position = new(0,0);
+        public GameObject mapModule;
+
+        //public neighborNomenclature
+
+    }
+
+    public class MatricePos
+    {
+        public int X { get; set; }
+        public int Y { get; set; }
+
+        public MatricePos(int X, int Y)
+        {
+            this.X = X;
+            this.Y = Y;
         }
     }
 }
