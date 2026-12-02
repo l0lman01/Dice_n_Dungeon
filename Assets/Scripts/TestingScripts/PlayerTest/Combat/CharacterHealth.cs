@@ -3,7 +3,7 @@ using System;
 using DiceNDungeon.Combat;
 using UnityEngine;
 
-public class CharacterHealth : MonoBehaviour, IDamageable
+public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
 {
     [Header("Health")]
     [SerializeField] private float maxHealth = 5f;
@@ -178,6 +178,38 @@ public class CharacterHealth : MonoBehaviour, IDamageable
             currentShield,
             maxShield
         );
+    }
+
+    // --------------------------------------------------
+    // RESOURCE PICKUPS
+    // --------------------------------------------------
+
+    public bool TryReceiveResource(ResourceType type, int amount)
+    {
+        if (isDead || amount <= 0)
+            return false;
+
+        switch (type)
+        {
+            case ResourceType.Health:
+
+                if (currentHealth >= maxHealth)
+                    return false;
+
+                RestoreHealth(amount);
+                return true;
+
+            case ResourceType.Shield:
+
+                if (currentShield >= maxShield)
+                    return false;
+
+                RestoreShield(amount);
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     private void NotifyChanges()
