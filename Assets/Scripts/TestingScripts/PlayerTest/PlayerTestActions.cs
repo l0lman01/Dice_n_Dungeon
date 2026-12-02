@@ -18,6 +18,7 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private Transform diceVisual;
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private PlayerStats playerStats;
 
     [Header("Melee Attack")]
     [SerializeField] private float attackDamage = 1f;
@@ -43,6 +44,8 @@ public class PlayerActions : MonoBehaviour
     {
         if (rb == null)
             rb = GetComponent<Rigidbody>();
+        if (playerStats == null)
+            playerStats = GetComponent<PlayerStats>();
     }
 
     private void OnEnable()
@@ -128,7 +131,11 @@ public class PlayerActions : MonoBehaviour
             damagedTargets.Add(target);
 
             // Applique les dégâts
-            target.TakeDamage(attackDamage);
+            float currentDamage = playerStats != null
+                ? playerStats.AttackDamage
+                : attackDamage;
+
+            target.TakeDamage(currentDamage);
 
             // Applique le knockback si la cible possède EnemyMovement
             EnemyMovement enemyMovement =

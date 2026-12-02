@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SpeedUp
   m_EditorClassIdentifier: Assembly-CSharp::SpeedUpEffect
   effectID: speed_up
-  effectName: Speed UP
+  effectName: Speed Up
   description: 
   icon: {fileID: 0}
   activationMode: 0

@@ -5657,7 +5657,7 @@ MonoBehaviour:
   spawnDistance: 2
   spawnHeightOffset: 0.5
   powerUps:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: c09e7b1c861aba845825f11dfc3f8b85, type: 2}
   resources:
   - {fileID: 11400000, guid: 8cde048d38e95284c8e3bec1f8e23259, type: 2}
   - {fileID: 11400000, guid: bc6b0da47b87ac54fae0ea9d13f5c175, type: 2}
