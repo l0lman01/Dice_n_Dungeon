@@ -12,8 +12,6 @@ public class MapMaker : MonoBehaviour
     public int endPosX = -1;
     public int endPosY = -1;
 
-    public GameObject mapStartModule;
-    public GameObject mapEndModule;
     public List<GameObject> mapModules = new();
     public int keyModuleAmount = -1;
     public List<GameObject> KeyModules = new();
