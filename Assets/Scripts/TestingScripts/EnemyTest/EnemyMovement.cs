@@ -22,6 +22,15 @@ public class EnemyMovement : MonoBehaviour
     public bool IsBeingKnockedBack =>
         Time.time < knockbackEndTime;
 
+    public float StoppingDistance => stoppingDistance;
+
+    private bool movementLocked;
+
+    public void SetMovementLocked(bool locked)
+    {
+        movementLocked = locked;
+    }
+
     public float DistanceToTarget
     {
         get
@@ -44,7 +53,7 @@ public class EnemyMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (target == null || IsBeingKnockedBack)
+        if (target == null || IsBeingKnockedBack || movementLocked)
             return;
 
         RotateTowardsTarget();

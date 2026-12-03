@@ -2444,6 +2444,37 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &5658602257317160870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6521615291703817347}
+  m_Layer: 7
+  m_Name: ProjectileSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6521615291703817347
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5658602257317160870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7865112074489758619}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6390670032090281876
 GameObject:
   m_ObjectHideFlags: 0
@@ -2794,6 +2825,7 @@ GameObject:
   - component: {fileID: -9057240324885507731}
   - component: {fileID: -3587150854062440839}
   - component: {fileID: 4217115717946473227}
+  - component: {fileID: 5656150178486521826}
   m_Layer: 7
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -2818,6 +2850,7 @@ Transform:
   - {fileID: 138844945795251767}
   - {fileID: 3551132129797598234}
   - {fileID: 4929951931528447729}
+  - {fileID: 6521615291703817347}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &6995538914871530221
@@ -2886,7 +2919,7 @@ MonoBehaviour:
   startingShield: 0
   debugAutoRestore: 0
   destroyOnDeath: 1
-  destroyDelay: 1
+  destroyDelay: 0.3
 --- !u!114 &-3587150854062440839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2902,7 +2935,7 @@ MonoBehaviour:
   rb: {fileID: 1196753115135921790}
   moveSpeed: 3.5
   rotationSpeed: 540
-  stoppingDistance: 1.5
+  stoppingDistance: 8
   knockbackForce: 3
   knockbackDuration: 0.2
 --- !u!114 &4217115717946473227
@@ -2919,6 +2952,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   playerTag: Player
   enemyMovement: {fileID: -3587150854062440839}
+--- !u!114 &5656150178486521826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7149480229544809209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d29d3bf27c2b6b14aafad193d0371c11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RangedAI
+  projectileSpawnPoint: {fileID: 6521615291703817347}
+  projectilePrefab: {fileID: 8352677809977076440, guid: dc9df90ff6a18e24e976233f46e8f4a5, type: 3}
+  groundSpellPrefab: {fileID: 6373259406492281234, guid: e2985f295d4aedb47b5791e69107f65f, type: 3}
+  attackRange: 12
+  projectileCooldown: 2
+  projectileSpeed: 12
+  projectileDamage: 0.5
+  projectileLifetime: 4
+  maxPredictionTime: 0.8
+  targetAimHeight: 0.5
+  groundSpellCooldown: 10
+  trackingDuration: 0.8
+  castDuration: 1
+  areaRadius: 2
+  areaDamage: 1.5
 --- !u!1 &7448272201211097659
 GameObject:
   m_ObjectHideFlags: 0

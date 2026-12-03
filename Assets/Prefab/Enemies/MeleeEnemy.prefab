@@ -5152,7 +5152,7 @@ MonoBehaviour:
   startingShield: 0
   debugAutoRestore: 0
   destroyOnDeath: 1
-  destroyDelay: 1
+  destroyDelay: 0.3
 --- !u!114 &-8477022410536605004
 MonoBehaviour:
   m_ObjectHideFlags: 0
