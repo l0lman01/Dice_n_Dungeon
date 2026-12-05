@@ -1,0 +1,56 @@
+/* Map: rooms are drawn by MapView (painter2D); their colors and the minimap zoom come from these custom properties. */
+.map-view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    --map-room: rgba(164, 156, 179, 0.55);
+    --map-room-current: rgba(232, 182, 76, 0.85);
+    --map-outline: #f2eee6;
+    --map-link: #a49cb3;
+    --map-player: #f2eee6;
+    --map-zoom: 6;
+}
+
+/* Host = frame that clips the drawing. */
+.map-host {
+    overflow: hidden;
+    background-color: var(--color-overlay);
+    border-width: 2px;
+    border-color: var(--color-panel-border);
+    border-radius: var(--radius);
+}
+
+.map-host--mini {
+    position: absolute;
+    top: var(--spacing-lg);
+    right: var(--spacing-lg);
+    width: 240px;
+    height: 240px;
+}
+
+.map-host--full {
+    flex-grow: 1;
+    background-color: var(--color-bg);
+}
+
+.map-panel {
+    width: 80%;
+    height: 85%;
+}
+
+.map-panel__hint {
+    margin-top: var(--spacing-md);
+    margin-bottom: 0;
+}
+
+.map-panel__empty {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-text-align: middle-center;
+    color: var(--color-text-dim);
+}

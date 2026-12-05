@@ -32,6 +32,7 @@ namespace DiceNDungeon.UI
             new Row("Turn camera", "Player/Look", keyboardOverride: "Mouse"),
             new Row("Roll (dodge)", "Player/Roll"),
             new Row("Use ability", "Player/Attack"),
+            new Row("Map", "Menu/Map"),
             new Row("Pause", "Menu/Pause"),
         };
 
