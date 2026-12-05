@@ -5,21 +5,30 @@ using UnityEngine;
 namespace DiceNDungeon.Level
 {
     /// <summary>
-    /// Trigger zone that sends the player to a <see cref="RoomEntrance"/> with the matching ID, behind a fade to black
-    /// (see <see cref="PlayerTeleporter"/>). The destination room's enemies spawn while the screen is black.
-    /// If several entrances share the ID, an unvisited room is preferred, then the nearest.
+    /// Teleport trigger zone. Linked zones work both ways: zone A (ID "A", Destination "B") sends the player to zone B,
+    /// and zone B sends them back to A, either with Destination "A" or with an empty Destination (= back to the zone that
+    /// leads here). The player lands in front of the destination zone; stepping on it again takes them back. The trip is a
+    /// fade to black (see <see cref="PlayerTeleporter"/>), and the destination room's enemies spawn while the screen is black.
+    /// If several zones/entrances share the destination ID, an unvisited room is preferred, then the nearest.
     /// </summary>
-    public class RoomExit : PlayerZone
+    public class RoomExit : PlayerZone, IRoomArrival
     {
-        [Tooltip("ID of the RoomEntrance to reach (e.g. Corridor). Not case-sensitive. Ignored when Go Back is on.")]
-        [SerializeField] private string destinationId = "Room"; // entrance key
+        [Tooltip("This zone's name, so other zones can send the player here (e.g. Hall_North). Not case-sensitive.")]
+        [SerializeField] private string id; // own key
 
-        [Tooltip("Send the player back to the door they came into this room from (rooms with a single door). " +
-                 "Put a RoomEntrance on the same object so this door is also where the player arrives.")]
-        [SerializeField] private bool goBack; // return trip
+        [Tooltip("Zone (or RoomEntrance) to reach. Empty = back to the zone that leads here (the other end of the pair).")]
+        [SerializeField] private string destinationId; // target key
 
+        [Tooltip("When the player arrives at this zone, they land this far in front of it (blue axis), in meters. " +
+                 "0 = on the zone itself (they step off and back on to use it).")]
+        [SerializeField, Min(0f)] private float arrivalDistance = 2.5f; // m
+
+        private RoomExit cameFrom; // last zone that sent the player here (used when Destination is empty)
+
+        public string Id => id;
         public string DestinationId => destinationId;
-        public bool GoBack => goBack;
+        public Vector3 ArrivalPoint => RoomIds.InFront(transform, arrivalDistance);
+        public Room Room => GetComponentInParent<Room>();
 
         protected override void OnPlayerEnter(GameObject player)
         {
@@ -29,75 +38,69 @@ namespace DiceNDungeon.Level
                 Debug.LogWarning($"{name}: the player has no PlayerTeleporter, cannot travel.", this);
                 return;
             }
-            if (teleporter.IsTraveling) return; // also ignores the arrival when an entrance sits on this exit (two-way door)
+            if (teleporter.IsTraveling) return; // also ignores arriving on this zone
 
-            Room current = GetComponentInParent<Room>();
-            if (goBack)
+            IRoomArrival target = FindDestination();
+            if (target == null)
             {
-                if (current == null || !current.HasReturnPoint)
-                {
-                    Debug.LogWarning($"{name}: Go Back, but the player did not arrive in this room through an exit.", this);
-                    return;
-                }
-                Room previous = current.ReturnRoom;
-                // A return trip does not overwrite the previous room's own way back (A -> B -> back keeps A's return).
-                teleporter.TryTravel(current.ReturnPoint, () =>
-                {
-                    if (previous != null) previous.Enter();
-                });
+                Debug.LogWarning(string.IsNullOrWhiteSpace(destinationId)
+                    ? $"{name}: empty Destination and no zone leads to '{id}': nowhere to go back to."
+                    : $"{name}: no RoomExit or RoomEntrance with ID '{destinationId}' in the scene.", this);
                 return;
             }
 
-            RoomEntrance entrance = FindDestination();
-            if (entrance == null)
+            Room room = target.Room;
+            var targetZone = target as RoomExit;
+            teleporter.TryTravel(target.ArrivalPoint, () =>
             {
-                Debug.LogWarning($"{name}: no RoomEntrance with ID '{destinationId}' in the scene.", this);
-                return;
-            }
-
-            Room room = entrance.Room;
-            Vector3 returnPoint = ReturnPoint;
-            teleporter.TryTravel(entrance.ArrivalPoint, () =>
-            {
-                if (room == null) return;
-                room.Enter();
-                room.SetReturn(returnPoint, current);
+                if (targetZone != null) targetZone.cameFrom = this; // its way back is this zone
+                if (room != null) room.Enter();
             });
         }
 
-        /// <summary>Where "Go Back" from the destination room lands: this door's arrival point, or this exit itself.</summary>
-        private Vector3 ReturnPoint
+        /// <summary>Where this zone sends the player right now (null if nowhere).</summary>
+        public IRoomArrival FindDestination()
         {
-            get
-            {
-                var ownEntrance = GetComponent<RoomEntrance>();
-                return ownEntrance != null ? ownEntrance.ArrivalPoint : transform.position;
-            }
+            if (!string.IsNullOrWhiteSpace(destinationId)) return Pick(Arrivals(destinationId));
+
+            // Empty destination: back where the player came from, or else to a zone whose destination is this one.
+            if (cameFrom != null) return cameFrom;
+            var pointingHere = new List<IRoomArrival>();
+            foreach (RoomExit exit in FindObjectsByType<RoomExit>())
+                if (exit != this && RoomIds.Same(exit.destinationId, id)) pointingHere.Add(exit);
+            return Pick(pointingHere);
         }
 
-        /// <summary>The entrance this exit leads to right now (null if none matches).</summary>
-        public RoomEntrance FindDestination()
+        private List<IRoomArrival> Arrivals(string wanted)
         {
-            Room current = GetComponentInParent<Room>();
-            var matches = new List<RoomEntrance>();
-            var candidates = new List<RoomCandidate>();
+            var found = new List<IRoomArrival>();
             foreach (RoomEntrance entrance in FindObjectsByType<RoomEntrance>())
+                if (entrance.Matches(wanted)) found.Add(entrance);
+            foreach (RoomExit exit in FindObjectsByType<RoomExit>())
+                if (exit != this && RoomIds.Same(exit.id, wanted)) found.Add(exit);
+            return found;
+        }
+
+        private IRoomArrival Pick(List<IRoomArrival> options)
+        {
+            Room current = Room;
+            var candidates = new List<RoomCandidate>(options.Count);
+            foreach (IRoomArrival option in options)
             {
-                if (!entrance.Matches(destinationId)) continue;
-                Room room = entrance.Room;
-                matches.Add(entrance);
-                candidates.Add(new RoomCandidate(entrance.transform.position,
-                    room != null && room.Visited,
-                    room != null && room == current));
+                Room room = option.Room;
+                candidates.Add(new RoomCandidate(option.ArrivalPoint, room != null && room.Visited, room != null && room == current));
             }
             int index = RoomPicker.Pick(candidates, transform.position);
-            return index >= 0 ? matches[index] : null;
+            return index >= 0 ? options[index] : null;
         }
 
         private void OnDrawGizmos()
         {
             Gizmos.color = new Color(0.4f, 0.6f, 1f);
             foreach (Collider c in GetComponentsInChildren<Collider>()) Gizmos.DrawWireCube(c.bounds.center, c.bounds.size);
+            Vector3 arrival = ArrivalPoint + Vector3.up * 0.5f;
+            Gizmos.DrawWireSphere(arrival, 0.4f); // where arriving players land
+            Gizmos.DrawLine(transform.position + Vector3.up * 0.5f, arrival);
         }
     }
 }

@@ -23,8 +23,9 @@ Assets/_Project/
                 face landed) ; VfxTiming (pure C#: lifetime, tint)
     Level/      PlayerZone (trigger base) -> SoundZone, VfxZone, EventZone (e.g. exit raises RunWonEvent), RoomExit ; DamageZone (hazard) ;
                 Billboard (labels). Rooms (same scene, placed by MapMaker): Room (visited, first entry spawns its EnemySpawnPoints),
-                RoomEntrance (arrival point with an ID), RoomExit (teleports to an entrance by ID, or Go Back to the door the player
-                came in from; entrance + exit on one object = two-way door), RoomPicker (pure C#: unvisited, then nearest),
+                RoomExit (teleport zone with its own Id; Destination = another zone's Id, or empty = back to the zone that leads
+                here, so zones work in linked two-way pairs), RoomEntrance (one-way arrival point), both IRoomArrival ;
+                RoomPicker (pure C#: unvisited, then nearest),
                 MapReveal + MapMath (pure C#: fog-of-war reveal, links, world -> map projection).
                 Setup guide for level design: Docs/Rooms-for-level-design.md
     Camera/     CameraSensitivity, CameraTeleportWarp (camera cuts on teleport) (own asmdef Game.Cinemachine, namespace DiceNDungeon.CameraControl)

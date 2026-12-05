@@ -38,7 +38,7 @@ namespace DiceNDungeon.UI
         private Color outlineColor = Color.white;
         private Color linkColor = Color.gray;
         private Color playerColor = Color.white;
-        private float zoom = 3f; // px per meter (follow mode)
+        private float zoom = 6f; // px per meter (follow mode), overridden by --map-zoom
 
         public MapData Data { get; set; }
         public bool FollowPlayer { get; set; }

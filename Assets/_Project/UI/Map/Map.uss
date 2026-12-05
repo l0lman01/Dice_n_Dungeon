@@ -10,7 +10,7 @@
     --map-outline: #f2eee6;
     --map-link: #a49cb3;
     --map-player: #f2eee6;
-    --map-zoom: 3;
+    --map-zoom: 6;
 }
 
 /* Host = frame that clips the drawing. */

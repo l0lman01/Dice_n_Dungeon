@@ -14,13 +14,6 @@ namespace DiceNDungeon.Level
 
         public bool Visited { get; private set; }
 
-        /// <summary>True once the player arrived here through an exit: "Go Back" exits of this room lead to <see cref="ReturnPoint"/>.</summary>
-        public bool HasReturnPoint { get; private set; }
-        /// <summary>Where "Go Back" exits send the player (the door they came in from).</summary>
-        public Vector3 ReturnPoint { get; private set; }
-        /// <summary>The room <see cref="ReturnPoint"/> belongs to (null if it is not in a Room).</summary>
-        public Room ReturnRoom { get; private set; }
-
         /// <summary>Raised the first time the player enters the room.</summary>
         public event Action<Room> FirstEntered;
 
@@ -35,14 +28,6 @@ namespace DiceNDungeon.Level
         private void Start()
         {
             if (isStartRoom) Enter();
-        }
-
-        /// <summary>Remembers where the player came from, for "Go Back" exits. Called by the exit used to arrive here.</summary>
-        public void SetReturn(Vector3 point, Room from)
-        {
-            HasReturnPoint = true;
-            ReturnPoint = point;
-            ReturnRoom = from;
         }
 
         private Bounds ComputeBounds()

@@ -3,28 +3,22 @@ using UnityEngine;
 namespace DiceNDungeon.Level
 {
     /// <summary>
-    /// Arrival point of a room, found by ID by <see cref="RoomExit"/>. Put it as a child of the room, on the floor,
-    /// away from the room's own exit zone.
+    /// One-way arrival point of a room, found by ID by <see cref="RoomExit"/> (e.g. where the player appears in an arena
+    /// that has no way back). For a way back, target another RoomExit instead: zones linked by ID work both ways.
     /// </summary>
-    public class RoomEntrance : MonoBehaviour
+    public class RoomEntrance : MonoBehaviour, IRoomArrival
     {
-        [Tooltip("ID that exits use to reach this entrance (e.g. Corridor, Arena). Several rooms may share one.")]
+        [Tooltip("ID that exits use to reach this entrance (e.g. Arena). Several rooms may share one.")]
         [SerializeField] private string id = "Room"; // destination key
 
-        [Tooltip("The player lands this far in front of the entrance (blue axis). Use ~2 m when this object is also a " +
-                 "RoomExit (a two-way door), so the player arrives next to the door instead of on it.")]
+        [Tooltip("The player lands this far in front of the entrance (blue axis), in meters.")]
         [SerializeField, Min(0f)] private float arrivalDistance; // m
 
         public string Id => id;
-
-        /// <summary>Where the player's feet are placed on arrival.</summary>
-        public Vector3 ArrivalPoint => transform.position + Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized * arrivalDistance;
-
-        /// <summary>The room this entrance belongs to (null if it is not under a Room).</summary>
+        public Vector3 ArrivalPoint => RoomIds.InFront(transform, arrivalDistance);
         public Room Room => GetComponentInParent<Room>();
 
-        public bool Matches(string destinationId) =>
-            !string.IsNullOrWhiteSpace(destinationId) && string.Equals(id.Trim(), destinationId.Trim(), System.StringComparison.OrdinalIgnoreCase);
+        public bool Matches(string destinationId) => RoomIds.Same(id, destinationId);
 
         private void OnDrawGizmos()
         {
