@@ -1,14 +1,23 @@
 
-//3e personne, caméra contrôlable
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class OrbitCameraController : MonoBehaviour
 {
-    [Header("Target")]
+    [Header("Targets")]
     [SerializeField] private Transform target;
+    [SerializeField] private Transform bossTarget;
+
+    [Header("Camera Position")]
     [SerializeField] private Vector3 targetOffset = new Vector3(0f, 1f, 0f);
+
+    [Header("Boss Focus")]
+    [SerializeField, Range(0f, 1f)]
+    private float bossFocusWeight = 0.5f;
+
+    [SerializeField] private float focusSmoothSpeed = 5f;
+    [SerializeField] private float rotationSmoothSpeed = 4f;
+    [SerializeField] private bool lockInputDuringBossFocus = true;
 
     [Header("Mouse Rotation")]
     [SerializeField] private float sensitivity = 0.15f;
@@ -18,12 +27,13 @@ public class OrbitCameraController : MonoBehaviour
     private float yaw;
     private float pitch;
 
+    private bool isBossFocusActive;
+
     private void Start()
     {
         yaw = transform.eulerAngles.y;
         pitch = transform.eulerAngles.x;
 
-        // Évite les valeurs d'angle supérieures à 180°
         if (pitch > 180f)
             pitch -= 360f;
     }
@@ -35,13 +45,20 @@ public class OrbitCameraController : MonoBehaviour
 
     private void LateUpdate()
     {
-        FollowTarget();
-        ApplyRotation();
+        UpdateCameraPosition();
+
+        if (isBossFocusActive && bossTarget != null)
+            UpdateAutomaticRotation();
+        else
+            ApplyRotation();
     }
 
     private void HandleMouseInput()
     {
         if (Mouse.current == null)
+            return;
+
+        if (isBossFocusActive && lockInputDuringBossFocus)
             return;
 
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();
@@ -52,18 +69,76 @@ public class OrbitCameraController : MonoBehaviour
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
     }
 
-    private void FollowTarget()
+    private void UpdateCameraPosition()
     {
         if (target == null)
             return;
 
-        transform.position = target.position + targetOffset;
+        Vector3 playerFocus = target.position + targetOffset;
+
+        Vector3 desiredPosition = playerFocus;
+
+        if (isBossFocusActive && bossTarget != null)
+        {
+            desiredPosition = Vector3.Lerp(
+                playerFocus,
+                bossTarget.position,
+                bossFocusWeight
+            );
+        }
+
+        transform.position = Vector3.Lerp(
+            transform.position,
+            desiredPosition,
+            focusSmoothSpeed * Time.deltaTime
+        );
+    }
+
+    private void UpdateAutomaticRotation()
+    {
+        Vector3 direction = bossTarget.position - transform.position;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        direction.Normalize();
+
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+
+        float targetPitch = targetRotation.eulerAngles.x;
+
+        if (targetPitch > 180f)
+            targetPitch -= 360f;
+
+        targetPitch = Mathf.Clamp(targetPitch, minPitch, maxPitch);
+
+        yaw = Mathf.LerpAngle(
+            yaw,
+            targetRotation.eulerAngles.y,
+            rotationSmoothSpeed * Time.deltaTime
+        );
+
+        pitch = Mathf.Lerp(
+            pitch,
+            targetPitch,
+            rotationSmoothSpeed * Time.deltaTime
+        );
+
+        ApplyRotation();
     }
 
     private void ApplyRotation()
     {
         transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
+
+    public void EnableBossFocus()
+    {
+        isBossFocusActive = true;
+    }
+
+    public void DisableBossFocus()
+    {
+        isBossFocusActive = false;
+    }
 }
-
-
