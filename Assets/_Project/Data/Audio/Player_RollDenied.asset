@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Player_RollDenied
   m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Audio.SoundEvent
   clips:
-  - {fileID: 8300000, guid: fc3e73f43f96eee48b4911e4a24b5a8d, type: 3}
+  - {fileID: 8300000, guid: 0c7376e100a309849ad4ca65e008ef72, type: 3}
   volume: 0.8
   pitchRange: {x: 0.95, y: 1.05}
   spatialBlend: 0
