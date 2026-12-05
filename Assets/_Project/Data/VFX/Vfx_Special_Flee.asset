@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 536f8cdbadf82fc458aca35773e24f82, type: 3}
+  m_Name: Vfx_Special_Flee
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Vfx.VfxEvent
+  prefab: {fileID: 565759052045316484, guid: 428d05b47ca4a8c4f834ad5917a02c9d, type: 3}
+  tint: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  size: 0.4
+  offset: {x: 0, y: 0.3, z: 0}

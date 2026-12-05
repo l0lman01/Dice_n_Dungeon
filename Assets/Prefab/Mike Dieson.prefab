@@ -21,6 +21,8 @@ GameObject:
   - component: {fileID: 3725270969102310580}
   - component: {fileID: 2462692355588667058}
   - component: {fileID: 129274758567120497}
+  - component: {fileID: 1016447524332015153}
+  - component: {fileID: 1060989114131506357}
   m_Layer: 0
   m_Name: Mike Dieson
   m_TagString: Untagged
@@ -264,6 +266,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Audio.HealthSounds
   health: {fileID: 0}
   damaged: {fileID: 11400000, guid: 5bc662322cdbbdf4ab57370919ae3131, type: 2}
+  died: {fileID: 0}
+--- !u!114 &1016447524332015153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485141418986480077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796195c1d038f4e4eb131317c4846fb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Vfx.PlayerVfx
+  attack: {fileID: 11400000, guid: 5d3c05d718acf4d4bb25a8ce63c8ab98, type: 2}
+  rollDenied: {fileID: 11400000, guid: 5dbb2cdb48c71464497304d714fe17b2, type: 2}
+  faceLanded: {fileID: 11400000, guid: f94bf08dc664ff8498ab08c2733db3ed, type: 2}
+  playerRoll: {fileID: 0}
+  playerDie: {fileID: 0}
+  abilities: {fileID: 0}
+--- !u!114 &1060989114131506357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485141418986480077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9704520642d9846b423a75bade4127, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Vfx.HealthVfx
+  health: {fileID: 0}
+  damaged: {fileID: 11400000, guid: 68f298931b6d9f042bc527a714f0dc52, type: 2}
   died: {fileID: 0}
 --- !u!1 &1620554752405984886
 GameObject:
