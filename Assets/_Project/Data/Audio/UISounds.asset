@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5da3fa87c401e874082bfd996182b78a, type: 3}
+  m_Name: UISounds
+  m_EditorClassIdentifier: Game.UI::DiceNDungeon.UI.UISounds
+  select: {fileID: 11400000, guid: 0c327d85afc4f624a93a30403dc016e6, type: 2}
+  back: {fileID: 11400000, guid: 3bacc7371fbdce943b5157eda0e83304, type: 2}
+  pressF: {fileID: 0}
+  gameOver: {fileID: 11400000, guid: e3f4d748499dc164788b14f3373271cb, type: 2}
+  victory: {fileID: 11400000, guid: fc6a5483395152a4893fe0399013d7bc, type: 2}

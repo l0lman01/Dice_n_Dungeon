@@ -25,6 +25,9 @@ namespace DiceNDungeon.UI
         [Tooltip("Seconds of fade-out after F is pressed, before the next scene loads.")]
         [SerializeField] private float exitDuration = 0.6f; // seconds
 
+        [Tooltip("Plays the 'Press F' sound when F is accepted. Empty = silent.")]
+        [SerializeField] private UISounds uiSounds; // shared UI sounds asset (optional)
+
         private MenuInputReader input;
         private VisualElement root;
         private VisualElement logo;
@@ -66,6 +69,7 @@ namespace DiceNDungeon.UI
         {
             if (!acceptingInput || leaving) return;
             leaving = true;
+            if (uiSounds != null) uiSounds.PlayPressF(); // SoundEvent survives the scene load
             studioLogo.AddToClassList("splash__studio-logo--pressed");
             prompt.text = "Respect paid.";
             root.AddToClassList("splash--fade-out");

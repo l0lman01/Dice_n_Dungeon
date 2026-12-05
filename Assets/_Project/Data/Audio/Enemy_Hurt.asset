@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39d3e41d821dfd547b8b2f7298806d2b, type: 3}
+  m_Name: Enemy_Hurt
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Audio.SoundEvent
+  clips:
+  - {fileID: 8300000, guid: 0ee1b81ed556bd1449636100ca3ea796, type: 3}
+  - {fileID: 8300000, guid: f5539823c48ae2a43931a711875ad91c, type: 3}
+  - {fileID: 8300000, guid: 89cd1fa7a0b23c64b8961109b2266b6a, type: 3}
+  volume: 0.8
+  pitchRange: {x: 0.9, y: 1.1}
+  spatialBlend: 0.6
+  minDistance: 8
+  maxDistance: 40
+  minInterval: 0.05

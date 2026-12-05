@@ -54,6 +54,8 @@ namespace DiceNDungeon.Player
 
         public event Action RollStarted;
         public event Action RollEnded;
+        /// <summary>Roll pressed but not possible (cooldown, airborne...). Not raised while already rolling.</summary>
+        public event Action RollDenied;
 
         private void Awake()
         {
@@ -77,6 +79,7 @@ namespace DiceNDungeon.Player
         public void TryRoll()
         {
             if (CanRoll) StartCoroutine(RollRoutine());
+            else if (!IsRolling) RollDenied?.Invoke();
         }
 
         private IEnumerator RollRoutine()

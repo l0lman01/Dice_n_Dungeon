@@ -700,6 +700,7 @@ MonoBehaviour:
   playerRoll: {fileID: 0}
   runWonChannel: {fileID: 11400000, guid: a1ac21e13c960a241b9f95237221a261, type: 2}
   lockCursorInGame: 1
+  uiSounds: {fileID: 11400000, guid: 9ecab6dbfef13b14db0035632cd69627, type: 2}
 --- !u!114 &543354633
 MonoBehaviour:
   m_ObjectHideFlags: 0

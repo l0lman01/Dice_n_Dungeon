@@ -15,6 +15,9 @@ Assets/_Project/
   Scripts/      Game.Runtime.asmdef, namespace DiceNDungeon.<Folder>
     Core/       Stat + StatModifier (pure C#), OrientationMath (pure C#), event channels (ScriptableObject)
     Input/      PlayerInputReader + MenuInputReader + InputMaps (namespace DiceNDungeon.Inputs): the ONLY place that touches the Input System
+    Audio/      SoundEvent (ScriptableObject: clips, volume, pitch range, 2D/3D, min interval) -> sound.Play(position) from any script ;
+                OneShotAudio (temporary source, real time, survives scene loads), SoundVariation (pure C#),
+                HealthSounds (Health damaged/died, player + enemies), PlayerSounds (roll, roll denied, face landed, attack)
     Camera/     CameraSensitivity (own asmdef Game.Cinemachine, namespace DiceNDungeon.CameraControl)
     Player/     PlayerOrientation, PlayerMotor, PlayerRoll, PlayerDie, PlayerAbilities, PlayerStats, PlayerContext
     Dice/       DieFaceData, DieDefinition (ScriptableObjects), DieRoller, DieOrientation (pure C#)
@@ -28,11 +31,14 @@ Assets/_Project/
     Theme/DiceTheme.tss  shared tokens/styles (assigned in PanelSettings.asset)
     Splash/     "Press F Studio" opening screen: waits for the F key (Menu/PressF), then loads MainMenu
     MainMenu/   Play / Settings / Controls / Credits / Quit
-    Shared/     OverlayPanel: base of the plain C# panels (Open/Close/Back, focus)
+    Shared/     OverlayPanel: base of the plain C# panels (Open/Close/Back, focus) ; UISounds (button select/back, press F,
+                game over / victory stings; buttons named *BackButton play "back"), assigned on the Splash/MainMenu/Game controllers
     Settings/   SettingsPanel.uxml template + SettingsPanel.cs (OverlayPanel), reused by main menu and pause
     Controls/   ControlsPanel (OverlayPanel): key table read from the input actions (InputBindingText), main menu + pause
     Credits/    CreditsPanel (OverlayPanel): team names live in CreditsPanel.uxml (edit there), main menu
     Game/       GameUI.uxml: HUD (HudController) + pause + game over / victory with RunStats (GameMenusController)
+  Data/Audio/   one SoundEvent per game sound (Player_*, Enemy_*, Melee_*, Ranged_*, Special_*, Pickup_*, UI_*, Dungeon_*) + UISounds ;
+                clips come from Assets/SFX (Git LFS). Only referenced clips are committed: add the .wav + .meta when you use a new one.
   Data/Loot/    example loot assets (Heal3, SpeedBoost10s, DamageUpPermanent, pickups, EnemyBasicLoot table) ; Prefabs/Loot/ orb visuals
   Editor/       Game.Editor.asmdef (custom inspectors, debug tools; menu Dice n Dungeon > Debug: Kill Player, Win Run,
                 Drop Selected Loot Table At Player). LootTable inspector shows % per entry and simulates 1000 drops.

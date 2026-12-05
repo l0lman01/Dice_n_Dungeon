@@ -17,3 +17,4 @@ MonoBehaviour:
   worldPrefab: {fileID: 5415779989412006216, guid: 1f8b793fe10702b43a7c4a4c8d4e2143, type: 3}
   effects:
   - {fileID: 11400000, guid: ae22656fe57b0644797e1701ee6a65b2, type: 2}
+  collectSound: {fileID: 11400000, guid: 7dda16db00e74404d9800aa0cc9cd385, type: 2}
