@@ -18,6 +18,7 @@ Assets/_Project/
     Audio/      SoundEvent (ScriptableObject: clips, volume, pitch range, 2D/3D, min interval) -> sound.Play(position) from any script ;
                 OneShotAudio (temporary source, real time, survives scene loads), SoundVariation (pure C#),
                 HealthSounds (Health damaged/died, player + enemies), PlayerSounds (roll, roll denied, face landed, attack)
+    Level/      PlayerZone (trigger base) -> SoundZone, EventZone (e.g. exit raises RunWonEvent) ; DamageZone (hazard) ; Billboard (labels)
     Camera/     CameraSensitivity (own asmdef Game.Cinemachine, namespace DiceNDungeon.CameraControl)
     Player/     PlayerOrientation, PlayerMotor, PlayerRoll, PlayerDie, PlayerAbilities, PlayerStats, PlayerContext
     Dice/       DieFaceData, DieDefinition (ScriptableObjects), DieRoller, DieOrientation (pure C#)
@@ -78,4 +79,6 @@ Editor menu **Dice n Dungeon > UI** (`Editor/UISetupMenu.cs`). Input map `Menu`:
 
 ## Team workflow
 - Personal sandbox scenes (`Assets/Scenes/<Name>.unity`), shared work goes into prefabs.
+- `Assets/Scenes/TestRoom.unity`: manual test of everything (spikes, pickups, dummies with loot, sound pads, exit = victory).
+- `Docs/SFX-hooks-for-Daniel.md`: where to add each `SoundEvent.Play` in the enemy test code.
 - One feature per branch. Tests: Window > General > Test Runner > EditMode.
