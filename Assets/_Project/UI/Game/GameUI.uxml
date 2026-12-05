@@ -22,6 +22,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="screenFade" picking-mode="Ignore" class="screen-fade"/>
         <ui:VisualElement name="pauseMenu" class="overlay-host overlay is-hidden">
             <ui:VisualElement class="panel">
                 <ui:Label text="Paused" class="panel__title"/>

@@ -28,6 +28,7 @@ namespace DiceNDungeon.Editor
         private const string MainMenuScenePath = ScenesFolder + "/MainMenu.unity";
         private const string DefaultGameScenePath = ScenesFolder + "/Leo.unity";
         public const string RunWonChannelPath = "Assets/_Project/Data/RunWonEvent.asset";
+        public const string ScreenFadeChannelPath = "Assets/_Project/Data/ScreenFadeEvent.asset";
 
         [MenuItem("Dice n Dungeon/UI/1. Create Splash and Main Menu Scenes")]
         public static void CreateMenuScenes()
@@ -58,9 +59,11 @@ namespace DiceNDungeon.Editor
             if (existing != null)
             {
                 bool wired = AssignRunWonChannel(existing);
+                wired |= EnsureScreenFade(existing.gameObject);
+                wired |= AddCameraComponents();
                 Selection.activeGameObject = existing.gameObject;
                 Debug.Log("Dice n Dungeon: this scene already has a Game UI." +
-                          (wired ? " Assigned the RunWon event channel; save the scene (Ctrl+S)." : ""), existing);
+                          (wired ? " Added the missing parts (RunWon channel, screen fade, camera components); save the scene (Ctrl+S)." : ""), existing);
                 return;
             }
 
@@ -72,8 +75,9 @@ namespace DiceNDungeon.Editor
             gameUi.AddComponent<HudController>();
             var menus = gameUi.AddComponent<GameMenusController>(); // also adds MenuInputReader (RequireComponent)
             AssignRunWonChannel(menus);
+            EnsureScreenFade(gameUi);
 
-            AddCameraSensitivity();
+            AddCameraComponents();
 
             Scene scene = SceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -150,18 +154,64 @@ namespace DiceNDungeon.Editor
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 
-        /// <summary>Adds CameraSensitivity to Cinemachine cameras with an Input Axis Controller (by name, no hard dependency).</summary>
-        private static void AddCameraSensitivity()
+        /// <summary>
+        /// Adds a ScreenFadeController (room transition fade) to the Game UI object and fills its channel if empty.
+        /// Returns true if it changed something.
+        /// </summary>
+        public static bool EnsureScreenFade(GameObject gameUi)
+        {
+            bool changed = false;
+            var fade = gameUi.GetComponent<ScreenFadeController>();
+            if (fade == null)
+            {
+                fade = Undo.AddComponent<ScreenFadeController>(gameUi);
+                changed = true;
+            }
+            var serialized = new SerializedObject(fade);
+            SerializedProperty property = serialized.FindProperty("fadeChannel");
+            if (property.objectReferenceValue == null)
+            {
+                property.objectReferenceValue = GetOrCreateChannel<ScreenFadeChannel>(ScreenFadeChannelPath);
+                serialized.ApplyModifiedProperties();
+                changed = true;
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// Adds CameraSensitivity and CameraTeleportWarp to Cinemachine cameras with an Input Axis Controller
+        /// (types found by name: no hard dependency on Cinemachine). Returns true if it added something.
+        /// </summary>
+        public static bool AddCameraComponents()
         {
             Type axisControllerType = Type.GetType("Unity.Cinemachine.CinemachineInputAxisController, Unity.Cinemachine");
             Type sensitivityType = Type.GetType("DiceNDungeon.CameraControl.CameraSensitivity, Game.Cinemachine");
-            if (axisControllerType == null || sensitivityType == null) return;
+            Type warpType = Type.GetType("DiceNDungeon.CameraControl.CameraTeleportWarp, Game.Cinemachine");
+            if (axisControllerType == null) return false;
 
+            bool changed = false;
             foreach (Object found in Object.FindObjectsByType(axisControllerType))
             {
                 var go = ((Component)found).gameObject;
-                if (go.GetComponent(sensitivityType) == null) Undo.AddComponent(go, sensitivityType);
+                foreach (Type type in new[] { sensitivityType, warpType })
+                {
+                    if (type == null || go.GetComponent(type) != null) continue;
+                    Undo.AddComponent(go, type);
+                    changed = true;
+                }
             }
+            return changed;
+        }
+
+        private static T GetOrCreateChannel<T>(string path) where T : ScriptableObject
+        {
+            var channel = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (channel != null) return channel;
+
+            channel = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(channel, path);
+            AssetDatabase.SaveAssets();
+            return channel;
         }
 
         private static T LoadRequired<T>(string path) where T : Object
