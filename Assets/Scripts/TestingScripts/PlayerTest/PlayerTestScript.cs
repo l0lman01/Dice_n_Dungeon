@@ -18,13 +18,23 @@ public class PlayerMovement : MonoBehaviour
     [Header("Stats")]
     [SerializeField] private PlayerStats playerStats;
 
+    [Header("Health")]
+    [SerializeField] private CharacterHealth playerHealth;
+
     private Rigidbody rb;
     private PlayerTestInputHandler inputHandler;
 
     private Vector3 movementDirection;
     private Vector3 facingDirection;
 
+    private Timer healthRegenTimer = new();
+
     public bool IsDodging { get; private set; }
+
+    private void Start()
+    {   
+        healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
+    }
 
     private void Awake()
     {
@@ -43,6 +53,7 @@ public class PlayerMovement : MonoBehaviour
     {
         Move();
         Rotate();
+        ApplyRegeneration();
     }
 
     public void SetDodging(bool value)
@@ -126,5 +137,25 @@ public class PlayerMovement : MonoBehaviour
         );
 
         rb.MoveRotation(newRotation);
+    }
+
+    private void ApplyRegeneration()
+    {
+        // Regeneration Effect
+        //if (playerStats.IsInCombat)
+        if(false)
+        {
+            healthRegenTimer.timerIsRunning = true;
+        }
+        else
+        {
+            healthRegenTimer.timerIsRunning = false;
+        }
+        
+        if (healthRegenTimer.timeRemaining == 0)
+        {
+            playerHealth.RestoreHealth(1);
+            healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
+        }
     }
 }

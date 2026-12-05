@@ -1010,7 +1010,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MapMaker
   mapStart: {fileID: 1135526390}
   startPosX: -1
-  startPosY: -2
+  startPosY: -1
   mapEnd: {fileID: 897042096}
   endPosX: -1
   endPosY: -1
@@ -1024,8 +1024,8 @@ MonoBehaviour:
   mapBackgroundModules:
   - {fileID: 1736921311}
   spacing: 2
-  length: 7
-  width: 7
+  length: 10
+  width: 10
 --- !u!4 &2141788472
 Transform:
   m_ObjectHideFlags: 0
