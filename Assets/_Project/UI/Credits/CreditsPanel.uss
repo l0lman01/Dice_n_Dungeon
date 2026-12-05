@@ -1,0 +1,29 @@
+.credits {
+    min-width: 560px;
+}
+
+.credits__studio {
+    -unity-text-align: middle-center;
+    color: var(--color-text-dim);
+    margin-bottom: var(--spacing-lg);
+}
+
+.credits__team {
+    margin-bottom: var(--spacing-lg);
+}
+
+.credits__entry {
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.credits__name {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: var(--color-text);
+}
+
+.credits__role {
+    font-size: 18px;
+    color: var(--color-accent);
+}

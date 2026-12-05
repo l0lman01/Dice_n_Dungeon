@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="CreditsPanel.uss" />
+    <ui:VisualElement name="creditsRoot" class="overlay">
+        <ui:VisualElement class="panel credits">
+            <ui:Label text="Credits" class="panel__title" />
+            <ui:Label text="A Press F Studio game" class="credits__studio" />
+            <ui:VisualElement name="creditsTeam" class="credits__team">
+                <ui:VisualElement class="credits__entry">
+                    <ui:Label text="Daniel Celeiro" class="credits__name" />
+                    <ui:Label text="Game Designer" class="credits__role" />
+                </ui:VisualElement>
+                <ui:VisualElement class="credits__entry">
+                    <ui:Label text="Louis Duprat" class="credits__name" />
+                    <ui:Label text="Level Designer / 3D Animator" class="credits__role" />
+                </ui:VisualElement>
+                <ui:VisualElement class="credits__entry">
+                    <ui:Label text="Henrik Steitz" class="credits__name" />
+                    <ui:Label text="Developer" class="credits__role" />
+                </ui:VisualElement>
+                <ui:VisualElement class="credits__entry">
+                    <ui:Label text="Leo Pham Vu" class="credits__name" />
+                    <ui:Label text="Developer" class="credits__role" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Button name="creditsBackButton" text="Back" class="menu-button menu-button--secondary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using DiceNDungeon.Core;
 using DiceNDungeon.Inputs;
 using DiceNDungeon.UI;
 using UnityEditor;
@@ -20,12 +21,13 @@ namespace DiceNDungeon.Editor
     public static class UISetupMenu
     {
         private const string UiFolder = "Assets/_Project/UI";
-        private const string ScenesFolder = "Assets/_Project/Scenes";
+        private const string ScenesFolder = "Assets/Scenes";
         private const string PanelSettingsPath = UiFolder + "/PanelSettings.asset";
         private const string ThemePath = UiFolder + "/Theme/DiceTheme.tss";
         private const string SplashScenePath = ScenesFolder + "/Splash.unity";
         private const string MainMenuScenePath = ScenesFolder + "/MainMenu.unity";
-        private const string DefaultGameScenePath = "Assets/Scenes/Daniel.unity";
+        private const string DefaultGameScenePath = ScenesFolder + "/Leo.unity";
+        public const string RunWonChannelPath = "Assets/_Project/Data/RunWonEvent.asset";
 
         [MenuItem("Dice n Dungeon/UI/1. Create Splash and Main Menu Scenes")]
         public static void CreateMenuScenes()
@@ -52,11 +54,13 @@ namespace DiceNDungeon.Editor
         [MenuItem("Dice n Dungeon/UI/2. Add Game UI To Open Scene")]
         public static void AddGameUiToOpenScene()
         {
-            var existing = Object.FindFirstObjectByType<GameMenusController>();
+            var existing = Object.FindAnyObjectByType<GameMenusController>();
             if (existing != null)
             {
+                bool wired = AssignRunWonChannel(existing);
                 Selection.activeGameObject = existing.gameObject;
-                Debug.Log("Dice n Dungeon: this scene already has a Game UI.", existing);
+                Debug.Log("Dice n Dungeon: this scene already has a Game UI." +
+                          (wired ? " Assigned the RunWon event channel; save the scene (Ctrl+S)." : ""), existing);
                 return;
             }
 
@@ -66,7 +70,8 @@ namespace DiceNDungeon.Editor
             document.panelSettings = GetOrCreatePanelSettings();
             document.visualTreeAsset = LoadRequired<VisualTreeAsset>(UiFolder + "/Game/GameUI.uxml");
             gameUi.AddComponent<HudController>();
-            gameUi.AddComponent<GameMenusController>(); // also adds MenuInputReader (RequireComponent)
+            var menus = gameUi.AddComponent<GameMenusController>(); // also adds MenuInputReader (RequireComponent)
+            AssignRunWonChannel(menus);
 
             AddCameraSensitivity();
 
@@ -113,6 +118,29 @@ namespace DiceNDungeon.Editor
             return panel;
         }
 
+        private static VoidEventChannel GetOrCreateRunWonChannel()
+        {
+            var channel = AssetDatabase.LoadAssetAtPath<VoidEventChannel>(RunWonChannelPath);
+            if (channel != null) return channel;
+
+            channel = ScriptableObject.CreateInstance<VoidEventChannel>();
+            AssetDatabase.CreateAsset(channel, RunWonChannelPath);
+            AssetDatabase.SaveAssets();
+            return channel;
+        }
+
+        /// <summary>Fills GameMenusController.runWonChannel if empty. Returns true if it changed something.</summary>
+        private static bool AssignRunWonChannel(GameMenusController menus)
+        {
+            var serialized = new SerializedObject(menus);
+            SerializedProperty property = serialized.FindProperty("runWonChannel");
+            if (property.objectReferenceValue != null) return false;
+
+            property.objectReferenceValue = GetOrCreateRunWonChannel();
+            serialized.ApplyModifiedProperties(); // recorded for Undo, marks the scene dirty
+            return true;
+        }
+
         /// <summary>Puts the given scenes first (in order) in the Build Profiles scene list, keeping the others.</summary>
         private static void AddScenesToBuild(params string[] firstScenePaths)
         {
@@ -129,7 +157,7 @@ namespace DiceNDungeon.Editor
             Type sensitivityType = Type.GetType("DiceNDungeon.CameraControl.CameraSensitivity, Game.Cinemachine");
             if (axisControllerType == null || sensitivityType == null) return;
 
-            foreach (Object found in Object.FindObjectsByType(axisControllerType, FindObjectsSortMode.None))
+            foreach (Object found in Object.FindObjectsByType(axisControllerType))
             {
                 var go = ((Component)found).gameObject;
                 if (go.GetComponent(sensitivityType) == null) Undo.AddComponent(go, sensitivityType);

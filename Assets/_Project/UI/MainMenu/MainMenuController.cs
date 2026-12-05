@@ -5,15 +5,17 @@ using UnityEngine.UIElements;
 
 namespace DiceNDungeon.UI
 {
-    /// <summary>Main menu: Play, Settings, Quit.</summary>
+    /// <summary>Main menu: Play, Settings, Controls, Credits, Quit.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class MainMenuController : MonoBehaviour
     {
         [Tooltip("Gameplay scene loaded by Play (must be in Build Profiles scene list).")]
-        [SerializeField] private string gameSceneName = "Daniel"; // scene started by the Play button
+        [SerializeField] private string gameSceneName = "Leo"; // scene started by the Play button
 
         private VisualElement menuButtons;
         private SettingsPanel settings;
+        private ControlsPanel controls;
+        private Button lastOpener;
 
         private void Start()
         {
@@ -22,19 +24,33 @@ namespace DiceNDungeon.UI
 
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             menuButtons = root.Q("menuButtons");
-            settings = new SettingsPanel(root.Q("settingsPanel"), () => menuButtons.RemoveFromClassList("is-hidden"));
+            settings = new SettingsPanel(root.Q("settingsPanel"), ShowMenuButtons);
+            controls = new ControlsPanel(root.Q("controlsPanel"), ShowMenuButtons);
 
             Button play = root.Q<Button>("playButton");
             play.clicked += () => GameFlow.LoadScene(gameSceneName);
-            root.Q<Button>("settingsButton").clicked += OpenSettings;
+            BindPanelButton(root.Q<Button>("settingsButton"), settings);
+            BindPanelButton(root.Q<Button>("controlsButton"), controls);
+            BindPanelButton(root.Q<Button>("creditsButton"), new CreditsPanel(root.Q("creditsPanel"), ShowMenuButtons));
             root.Q<Button>("quitButton").clicked += GameFlow.Quit;
             play.Focus();
         }
 
-        private void OpenSettings()
+        private void BindPanelButton(Button button, OverlayPanel panel)
         {
-            menuButtons.AddToClassList("is-hidden");
-            settings.Open();
+            button.clicked += () =>
+            {
+                lastOpener = button;
+                menuButtons.AddToClassList("is-hidden");
+                panel.Open();
+            };
+        }
+
+        /// <summary>After Back: show the buttons again and give focus back to the one that opened the panel.</summary>
+        private void ShowMenuButtons()
+        {
+            menuButtons.RemoveFromClassList("is-hidden");
+            lastOpener?.Focus();
         }
     }
 }

@@ -6,6 +6,6 @@
             <ui:Label name="studioName" text="PRESS F STUDIO" class="splash__name"/>
         </ui:VisualElement>
         <ui:Label name="prompt" text="Press F to start" class="splash__prompt splash__prompt--hidden"/>
-        <ui:Label name="footnote" text="(paying respects is optional)" class="splash__footnote"/>
+        <ui:Label name="footnote" text="(paying respects isn&apos;t optional)" class="splash__footnote"/>
     </ui:VisualElement>
 </ui:UXML>
