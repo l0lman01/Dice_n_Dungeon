@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1389d711a1b7daa4489b9225d99b1136, type: 3}
+  m_Name: EnemyBasicLoot
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Loot.LootTable
+  entries:
+  - pickup: {fileID: 11400000, guid: f897d3e277f3bb34eb053507f1ed3c6b, type: 2}
+    weight: 4
+    minCount: 1
+    maxCount: 2
+  - pickup: {fileID: 11400000, guid: d94af69e280bac7488ced5ad9b883b86, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - pickup: {fileID: 11400000, guid: 8430ebb337a30b04b973e20ee2e2acde, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  nothingWeight: 3
+  rolls: 1

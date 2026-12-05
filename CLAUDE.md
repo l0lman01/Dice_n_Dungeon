@@ -20,6 +20,9 @@ Assets/_Project/
     Dice/       DieFaceData, DieDefinition (ScriptableObjects), DieRoller, DieOrientation (pure C#)
     Abilities/  Ability -> PassiveAbility (stat modifiers) / ActiveAbility (Activate) -> ShockwaveAbility example
     Combat/     Health, IDamageable, IInvulnerabilitySource, DamageInfo
+    Loot/       LootTable (weights, counts, nothing weight) -> PickupDefinition (world prefab + LootEffect[]) ;
+                LootDropper (drops on Health.Died or Drop()), LootSpawner, Pickup (trigger), PickupCollector (on the player prefab)
+                Effects/: HealEffect, StatBoostEffect (duration 0 = permanent). New loot kind = new LootEffect subclass.
     Core/       also GameSettings (PlayerPrefs: volume, mouse sensitivity), GameFlow (scene loads, quit, resets pause state)
   UI/           UI Toolkit, Game.UI.asmdef, namespace DiceNDungeon.UI, one feature folder = .uxml + .uss + controller
     Theme/DiceTheme.tss  shared tokens/styles (assigned in PanelSettings.asset)
@@ -30,7 +33,9 @@ Assets/_Project/
     Controls/   ControlsPanel (OverlayPanel): key table read from the input actions (InputBindingText), main menu + pause
     Credits/    CreditsPanel (OverlayPanel): team names live in CreditsPanel.uxml (edit there), main menu
     Game/       GameUI.uxml: HUD (HudController) + pause + game over / victory with RunStats (GameMenusController)
-  Editor/       Game.Editor.asmdef (custom inspectors, debug tools; menu Dice n Dungeon > Debug: Kill Player, Win Run)
+  Data/Loot/    example loot assets (Heal3, SpeedBoost10s, DamageUpPermanent, pickups, EnemyBasicLoot table) ; Prefabs/Loot/ orb visuals
+  Editor/       Game.Editor.asmdef (custom inspectors, debug tools; menu Dice n Dungeon > Debug: Kill Player, Win Run,
+                Drop Selected Loot Table At Player). LootTable inspector shows % per entry and simulates 1000 drops.
   Tests/EditMode/ Game.Tests.EditMode.asmdef (NUnit tests for pure C# logic)
 ```
 Player flow: `PlayerInputReader` -> `PlayerOrientation` (faces camera) -> `PlayerMotor` (moves, can be overridden) ;
