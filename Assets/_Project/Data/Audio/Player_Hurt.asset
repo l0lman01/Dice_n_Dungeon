@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Player_Hurt
   m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Audio.SoundEvent
   clips:
-  - {fileID: 8300000, guid: 12c2dae0b97177a41858af3d9c7fec0a, type: 3}
+  - {fileID: 8300000, guid: 69fa118f4c8aeda44b0f4a2918503fd6, type: 3}
   volume: 0.8
-  pitchRange: {x: 0.9, y: 1.1}
+  pitchRange: {x: 0.9, y: 1}
   spatialBlend: 0
   minDistance: 8
   maxDistance: 40
-  minInterval: 0.1
+  minInterval: 0
