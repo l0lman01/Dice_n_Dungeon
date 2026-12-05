@@ -1,6 +1,7 @@
 using System;
 using DiceNDungeon.Audio;
 using DiceNDungeon.Player;
+using DiceNDungeon.Vfx;
 using UnityEngine;
 
 namespace DiceNDungeon.Loot
@@ -27,8 +28,12 @@ namespace DiceNDungeon.Loot
         [Tooltip("Played when collected. Optional.")]
         [SerializeField] private SoundEvent collectSound; // pickup feedback
 
+        [Tooltip("Effect played on the player when collected. Optional.")]
+        [SerializeField] private VfxEvent collectVfx; // pickup visual feedback
+
         public string DisplayName => displayName;
         public SoundEvent CollectSound => collectSound;
+        public VfxEvent CollectVfx => collectVfx;
         public Sprite Icon => icon;
         public GameObject WorldPrefab => worldPrefab;
         public LootEffect[] Effects => effects;

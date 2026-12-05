@@ -18,3 +18,4 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: c71d82ae59513fd409217d8488fccd72, type: 2}
   collectSound: {fileID: 11400000, guid: 76393f0b4b9975d43a2ce772f2d1be42, type: 2}
+  collectVfx: {fileID: 11400000, guid: bb898c505b90d0d44b75224d04b65f36, type: 2}
