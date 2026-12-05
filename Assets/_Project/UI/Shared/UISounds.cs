@@ -49,6 +49,10 @@ namespace DiceNDungeon.UI
             });
         }
 
+        public void PlaySelect() => PlaySound(select);
+
+        public void PlayBack() => PlaySound(back);
+
         public void PlayPressF() => PlaySound(pressF);
 
         public void PlayGameOver() => PlaySound(gameOver);

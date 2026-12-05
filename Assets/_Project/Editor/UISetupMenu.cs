@@ -60,10 +60,11 @@ namespace DiceNDungeon.Editor
             {
                 bool wired = AssignRunWonChannel(existing);
                 wired |= EnsureScreenFade(existing.gameObject);
+                wired |= EnsureMap(existing.gameObject);
                 wired |= AddCameraComponents();
                 Selection.activeGameObject = existing.gameObject;
                 Debug.Log("Dice n Dungeon: this scene already has a Game UI." +
-                          (wired ? " Added the missing parts (RunWon channel, screen fade, camera components); save the scene (Ctrl+S)." : ""), existing);
+                          (wired ? " Added the missing parts (RunWon channel, screen fade, map, camera components); save the scene (Ctrl+S)." : ""), existing);
                 return;
             }
 
@@ -76,6 +77,7 @@ namespace DiceNDungeon.Editor
             var menus = gameUi.AddComponent<GameMenusController>(); // also adds MenuInputReader (RequireComponent)
             AssignRunWonChannel(menus);
             EnsureScreenFade(gameUi);
+            EnsureMap(gameUi);
 
             AddCameraComponents();
 
@@ -176,6 +178,14 @@ namespace DiceNDungeon.Editor
                 changed = true;
             }
             return changed;
+        }
+
+        /// <summary>Adds the MapController (minimap + full map) to the Game UI object. Returns true if it was missing.</summary>
+        public static bool EnsureMap(GameObject gameUi)
+        {
+            if (gameUi.GetComponent<MapController>() != null) return false;
+            Undo.AddComponent<MapController>(gameUi);
+            return true;
         }
 
         /// <summary>

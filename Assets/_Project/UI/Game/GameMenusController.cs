@@ -8,9 +8,9 @@ using UnityEngine.UIElements;
 namespace DiceNDungeon.UI
 {
     /// <summary>
-    /// Pause menu (Esc / Start), settings from pause, and the end-of-run screens:
-    /// game over when the player dies, victory when <see cref="runWonChannel"/> is raised.
-    /// Pausing or ending the run freezes time, disables gameplay input (camera included) and frees the cursor.
+    /// Pause menu (Esc / Start), settings from pause, the full-screen map (M / Select, drawn by MapController),
+    /// and the end-of-run screens: game over when the player dies, victory when <see cref="runWonChannel"/> is raised.
+    /// Pausing, opening the map or ending the run freezes time, disables gameplay input (camera included) and frees the cursor.
     /// </summary>
     [RequireComponent(typeof(UIDocument), typeof(MenuInputReader))]
     public class GameMenusController : MonoBehaviour
@@ -38,10 +38,12 @@ namespace DiceNDungeon.UI
         private VisualElement pauseMenu;
         private VisualElement gameOver;
         private VisualElement victory;
+        private VisualElement mapScreen;
         private SettingsPanel settings;
         private ControlsPanel controls;
 
         public bool IsPaused { get; private set; }
+        public bool IsMapOpen { get; private set; }
         public bool IsRunOver { get; private set; }
         public RunStats Stats => stats;
 
@@ -59,6 +61,7 @@ namespace DiceNDungeon.UI
         private void OnEnable()
         {
             input.PausePressed += OnPausePressed;
+            input.MapPressed += OnMapPressed;
             if (playerHealth != null) playerHealth.Died += OnPlayerDied;
             if (playerRoll != null) playerRoll.RollEnded += OnRollEnded;
             if (runWonChannel != null) runWonChannel.Raised += OnRunWon;
@@ -67,6 +70,7 @@ namespace DiceNDungeon.UI
         private void OnDisable()
         {
             input.PausePressed -= OnPausePressed;
+            input.MapPressed -= OnMapPressed;
             if (playerHealth != null) playerHealth.Died -= OnPlayerDied;
             if (playerRoll != null) playerRoll.RollEnded -= OnRollEnded;
             if (runWonChannel != null) runWonChannel.Raised -= OnRunWon;
@@ -82,6 +86,7 @@ namespace DiceNDungeon.UI
             pauseMenu = root.Q("pauseMenu");
             gameOver = root.Q("gameOver");
             victory = root.Q("victory");
+            mapScreen = root.Q("mapScreen");
             settings = new SettingsPanel(root.Q("settingsPanel"), () => BackToPause("pauseSettingsButton"));
             controls = new ControlsPanel(root.Q("controlsPanel"), () => BackToPause("pauseControlsButton"));
 
@@ -100,19 +105,46 @@ namespace DiceNDungeon.UI
         private void OnPausePressed()
         {
             if (IsRunOver || settings == null) return;
-            if (settings.IsOpen) settings.Close(); // Esc in a sub-panel = Back
+            if (IsMapOpen) SetMapOpen(false); // Esc on the map = close it
+            else if (settings.IsOpen) settings.Close(); // Esc in a sub-panel = Back
             else if (controls.IsOpen) controls.Close();
             else SetPaused(!IsPaused);
+        }
+
+        private void OnMapPressed()
+        {
+            if (IsRunOver || IsPaused || mapScreen == null) return; // the map is not reachable from the pause menu
+            SetMapOpen(!IsMapOpen);
         }
 
         public void SetPaused(bool paused)
         {
             IsPaused = paused;
-            Time.timeScale = paused ? 0f : 1f;
-            InputMaps.SetGameplayEnabled(!paused);
-            InputMaps.SetCursorLocked(!paused && lockCursorInGame);
+            Freeze(paused);
             Show(pauseMenu, paused);
             if (paused) pauseMenu.Q<Button>("resumeButton").Focus();
+        }
+
+        /// <summary>Opens or closes the full-screen map. The game is frozen while it is open.</summary>
+        public void SetMapOpen(bool open)
+        {
+            if (mapScreen == null || open == IsMapOpen) return;
+            IsMapOpen = open;
+            Freeze(open);
+            Show(mapScreen, open);
+            if (uiSounds != null)
+            {
+                if (open) uiSounds.PlaySelect();
+                else uiSounds.PlayBack();
+            }
+        }
+
+        /// <summary>Shared by pause and map: stop time and gameplay input, free the cursor (or the opposite).</summary>
+        private void Freeze(bool frozen)
+        {
+            Time.timeScale = frozen ? 0f : 1f;
+            InputMaps.SetGameplayEnabled(!frozen);
+            InputMaps.SetCursorLocked(!frozen && lockCursorInGame);
         }
 
         private void OpenFromPause(OverlayPanel panel)
@@ -153,6 +185,7 @@ namespace DiceNDungeon.UI
             if (IsRunOver || screen == null) return false; // first ending wins (no victory after death)
             if (settings != null && settings.IsOpen) settings.Close();
             if (controls != null && controls.IsOpen) controls.Close();
+            SetMapOpen(false);
             SetPaused(false);
 
             IsRunOver = true;

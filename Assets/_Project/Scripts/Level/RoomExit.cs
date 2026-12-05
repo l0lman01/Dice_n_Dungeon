@@ -11,10 +11,15 @@ namespace DiceNDungeon.Level
     /// </summary>
     public class RoomExit : PlayerZone
     {
-        [Tooltip("ID of the RoomEntrance to reach (e.g. Corridor). Not case-sensitive.")]
+        [Tooltip("ID of the RoomEntrance to reach (e.g. Corridor). Not case-sensitive. Ignored when Go Back is on.")]
         [SerializeField] private string destinationId = "Room"; // entrance key
 
+        [Tooltip("Send the player back to the door they came into this room from (rooms with a single door). " +
+                 "Put a RoomEntrance on the same object so this door is also where the player arrives.")]
+        [SerializeField] private bool goBack; // return trip
+
         public string DestinationId => destinationId;
+        public bool GoBack => goBack;
 
         protected override void OnPlayerEnter(GameObject player)
         {
@@ -24,7 +29,24 @@ namespace DiceNDungeon.Level
                 Debug.LogWarning($"{name}: the player has no PlayerTeleporter, cannot travel.", this);
                 return;
             }
-            if (teleporter.IsTraveling) return;
+            if (teleporter.IsTraveling) return; // also ignores the arrival when an entrance sits on this exit (two-way door)
+
+            Room current = GetComponentInParent<Room>();
+            if (goBack)
+            {
+                if (current == null || !current.HasReturnPoint)
+                {
+                    Debug.LogWarning($"{name}: Go Back, but the player did not arrive in this room through an exit.", this);
+                    return;
+                }
+                Room previous = current.ReturnRoom;
+                // A return trip does not overwrite the previous room's own way back (A -> B -> back keeps A's return).
+                teleporter.TryTravel(current.ReturnPoint, () =>
+                {
+                    if (previous != null) previous.Enter();
+                });
+                return;
+            }
 
             RoomEntrance entrance = FindDestination();
             if (entrance == null)
@@ -34,10 +56,23 @@ namespace DiceNDungeon.Level
             }
 
             Room room = entrance.Room;
-            teleporter.TryTravel(entrance.transform.position, () =>
+            Vector3 returnPoint = ReturnPoint;
+            teleporter.TryTravel(entrance.ArrivalPoint, () =>
             {
-                if (room != null) room.Enter();
+                if (room == null) return;
+                room.Enter();
+                room.SetReturn(returnPoint, current);
             });
+        }
+
+        /// <summary>Where "Go Back" from the destination room lands: this door's arrival point, or this exit itself.</summary>
+        private Vector3 ReturnPoint
+        {
+            get
+            {
+                var ownEntrance = GetComponent<RoomEntrance>();
+                return ownEntrance != null ? ownEntrance.ArrivalPoint : transform.position;
+            }
         }
 
         /// <summary>The entrance this exit leads to right now (null if none matches).</summary>

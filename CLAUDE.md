@@ -23,7 +23,9 @@ Assets/_Project/
                 face landed) ; VfxTiming (pure C#: lifetime, tint)
     Level/      PlayerZone (trigger base) -> SoundZone, VfxZone, EventZone (e.g. exit raises RunWonEvent), RoomExit ; DamageZone (hazard) ;
                 Billboard (labels). Rooms (same scene, placed by MapMaker): Room (visited, first entry spawns its EnemySpawnPoints),
-                RoomEntrance (arrival point with an ID), RoomExit (teleports to an entrance by ID), RoomPicker (pure C#: unvisited, then nearest).
+                RoomEntrance (arrival point with an ID), RoomExit (teleports to an entrance by ID, or Go Back to the door the player
+                came in from; entrance + exit on one object = two-way door), RoomPicker (pure C#: unvisited, then nearest),
+                MapReveal + MapMath (pure C#: fog-of-war reveal, links, world -> map projection).
                 Setup guide for level design: Docs/Rooms-for-level-design.md
     Camera/     CameraSensitivity, CameraTeleportWarp (camera cuts on teleport) (own asmdef Game.Cinemachine, namespace DiceNDungeon.CameraControl)
     Player/     PlayerOrientation, PlayerMotor, PlayerRoll, PlayerDie, PlayerAbilities, PlayerStats, PlayerContext,
@@ -45,7 +47,8 @@ Assets/_Project/
     Controls/   ControlsPanel (OverlayPanel): key table read from the input actions (InputBindingText), main menu + pause
     Credits/    CreditsPanel (OverlayPanel): team names live in CreditsPanel.uxml (edit there), main menu
     Game/       GameUI.uxml: HUD (HudController) + pause + game over / victory with RunStats (GameMenusController) ;
-                ScreenFadeController (black overlay driven by Data/ScreenFadeEvent, under the menus)
+                ScreenFadeController (black overlay driven by Data/ScreenFadeEvent, under the menus) ; full map screen (M / Select)
+    Map/        MapController (rooms the player stood in, minimap + full map), MapView (painter2D, colors/zoom = --map-* in Map.uss)
   Data/Audio/   one SoundEvent per game sound (Player_*, Enemy_*, Melee_*, Ranged_*, Special_*, Pickup_*, UI_*, Dungeon_*) + UISounds ;
                 clips come from Assets/SFX (Git LFS). Only referenced clips are committed: add the .wav + .meta when you use a new one.
   Data/VFX/     one VfxEvent per game effect (Vfx_Player_*, Vfx_Enemy_*, Vfx_Melee_*, Vfx_Ranged_*, Vfx_Special_*, Vfx_Pickup_*) ;
@@ -60,7 +63,7 @@ Player flow: `PlayerInputReader` -> `PlayerOrientation` (faces camera) -> `Playe
 The die mesh is a child (`dieVisual`); the root with the CharacterController never rolls.
 
 Scene flow: `Splash` -> `MainMenu` -> gameplay scene (MainMenuController.gameSceneName). Scenes and UI objects are created with the
-Editor menu **Dice n Dungeon > UI** (`Editor/UISetupMenu.cs`). Input map `Menu`: Pause (Esc / Start), PressF (F).
+Editor menu **Dice n Dungeon > UI** (`Editor/UISetupMenu.cs`). Input map `Menu`: Pause (Esc / Start), PressF (F), Map (M / Select).
 
 ## UI conventions (UI Toolkit)
 - All styling in USS (no inline `style=` in UXML, no `element.style.*` in C# except data-driven values like a face color).
