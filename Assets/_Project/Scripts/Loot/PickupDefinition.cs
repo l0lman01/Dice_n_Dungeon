@@ -1,4 +1,5 @@
 using System;
+using DiceNDungeon.Audio;
 using DiceNDungeon.Player;
 using UnityEngine;
 
@@ -23,7 +24,11 @@ namespace DiceNDungeon.Loot
         [Tooltip("Applied in order when collected. The pickup is consumed if at least one effect applies.")]
         [SerializeField] private LootEffect[] effects = Array.Empty<LootEffect>(); // what the pickup does
 
+        [Tooltip("Played when collected. Optional.")]
+        [SerializeField] private SoundEvent collectSound; // pickup feedback
+
         public string DisplayName => displayName;
+        public SoundEvent CollectSound => collectSound;
         public Sprite Icon => icon;
         public GameObject WorldPrefab => worldPrefab;
         public LootEffect[] Effects => effects;

@@ -1,3 +1,4 @@
+using System;
 using DiceNDungeon.Abilities;
 using DiceNDungeon.Dice;
 using DiceNDungeon.Inputs;
@@ -23,6 +24,9 @@ namespace DiceNDungeon.Player
         private float nextActiveTime;
 
         public Ability Equipped { get; private set; }
+
+        /// <summary>Raised after an active ability fired (SFX, VFX, UI).</summary>
+        public event Action<ActiveAbility> Activated;
         public float CooldownRemaining => Mathf.Max(0f, nextActiveTime - Time.time);
 
         private void Awake()
@@ -65,6 +69,7 @@ namespace DiceNDungeon.Player
 
             active.Activate(context);
             nextActiveTime = Time.time + active.Cooldown;
+            Activated?.Invoke(active);
             if (debugLogs) Debug.Log($"Activated {active.DisplayName}.", this);
         }
     }

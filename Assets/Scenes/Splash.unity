@@ -292,6 +292,7 @@ MonoBehaviour:
   promptDelay: 1.2
   blinkInterval: 0.6
   exitDuration: 0.6
+  uiSounds: {fileID: 11400000, guid: 9ecab6dbfef13b14db0035632cd69627, type: 2}
 --- !u!114 &1403396769
 MonoBehaviour:
   m_ObjectHideFlags: 0
