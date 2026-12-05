@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 7553688578637550804}
   - component: {fileID: 5881494000388079773}
   - component: {fileID: 3953910412547924763}
+  - component: {fileID: 3725270969102310580}
   m_Layer: 0
   m_Name: Mike Dieson
   m_TagString: Untagged
@@ -215,6 +216,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Combat.Health
   maxHealth: 10
+--- !u!114 &3725270969102310580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485141418986480077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81cdb512ed68f9849b423d2e21362eb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Loot.PickupCollector
+  debugLogs: 1
 --- !u!1 &1620554752405984886
 GameObject:
   m_ObjectHideFlags: 0
