@@ -30,6 +30,9 @@ namespace DiceNDungeon.UI
         [Tooltip("Lock and hide the mouse cursor during gameplay.")]
         [SerializeField] private bool lockCursorInGame = true; // cursor state while playing
 
+        [Tooltip("Button sounds and game over / victory stings. Empty = silent.")]
+        [SerializeField] private UISounds uiSounds; // shared UI sounds asset (optional)
+
         private readonly RunStats stats = new RunStats();
         private MenuInputReader input;
         private VisualElement pauseMenu;
@@ -91,6 +94,7 @@ namespace DiceNDungeon.UI
             root.Q<Button>("gameOverMainMenuButton").clicked += GoToMainMenu;
             root.Q<Button>("playAgainButton").clicked += GameFlow.ReloadCurrentScene;
             root.Q<Button>("victoryMainMenuButton").clicked += GoToMainMenu;
+            if (uiSounds != null) uiSounds.BindButtons(root);
         }
 
         private void OnPausePressed()
@@ -130,14 +134,23 @@ namespace DiceNDungeon.UI
             if (!IsRunOver) stats.RecordRoll();
         }
 
-        private void OnPlayerDied() => EndRun(gameOver, "retryButton");
-
-        private void OnRunWon() => EndRun(victory, "playAgainButton");
-
-        /// <summary>Shared by game over and victory: freeze the game, show the screen with this run's stats.</summary>
-        private void EndRun(VisualElement screen, string focusedButton)
+        private void OnPlayerDied()
         {
-            if (IsRunOver || screen == null) return; // first ending wins (no victory after death)
+            if (EndRun(gameOver, "retryButton") && uiSounds != null) uiSounds.PlayGameOver();
+        }
+
+        private void OnRunWon()
+        {
+            if (EndRun(victory, "playAgainButton") && uiSounds != null) uiSounds.PlayVictory();
+        }
+
+        /// <summary>
+        /// Shared by game over and victory: freeze the game, show the screen with this run's stats.
+        /// Returns false if nothing happened (run already over or no screen), so the sting plays only once.
+        /// </summary>
+        private bool EndRun(VisualElement screen, string focusedButton)
+        {
+            if (IsRunOver || screen == null) return false; // first ending wins (no victory after death)
             if (settings != null && settings.IsOpen) settings.Close();
             if (controls != null && controls.IsOpen) controls.Close();
             SetPaused(false);
@@ -152,6 +165,7 @@ namespace DiceNDungeon.UI
             screen.Q<Label>("statRolls").text = stats.Rolls.ToString();
             Show(screen, true);
             screen.Q<Button>(focusedButton).Focus();
+            return true;
         }
 
         private static void Show(VisualElement element, bool visible) => element.EnableInClassList("is-hidden", !visible);

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39d3e41d821dfd547b8b2f7298806d2b, type: 3}
+  m_Name: Special_Flee
+  m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Audio.SoundEvent
+  clips:
+  - {fileID: 8300000, guid: 946767c2a624d9447a0708cbcc61f07f, type: 3}
+  - {fileID: 8300000, guid: 0d8a4db847f4dd94cbd18250adeacff5, type: 3}
+  - {fileID: 8300000, guid: 558d80980619d8a41a6f47ef77affc5a, type: 3}
+  - {fileID: 8300000, guid: 7a94accd38382ee49a3c3d789ee37eff, type: 3}
+  volume: 0.8
+  pitchRange: {x: 0.9, y: 1.1}
+  spatialBlend: 0.6
+  minDistance: 8
+  maxDistance: 40
+  minInterval: 0.25

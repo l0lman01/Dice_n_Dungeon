@@ -12,6 +12,9 @@ namespace DiceNDungeon.UI
         [Tooltip("Gameplay scene loaded by Play (must be in Build Profiles scene list).")]
         [SerializeField] private string gameSceneName = "Leo"; // scene started by the Play button
 
+        [Tooltip("Button sounds of the menu and its panels. Empty = silent.")]
+        [SerializeField] private UISounds uiSounds; // shared UI sounds asset (optional)
+
         private VisualElement menuButtons;
         private SettingsPanel settings;
         private ControlsPanel controls;
@@ -33,6 +36,7 @@ namespace DiceNDungeon.UI
             BindPanelButton(root.Q<Button>("controlsButton"), controls);
             BindPanelButton(root.Q<Button>("creditsButton"), new CreditsPanel(root.Q("creditsPanel"), ShowMenuButtons));
             root.Q<Button>("quitButton").clicked += GameFlow.Quit;
+            if (uiSounds != null) uiSounds.BindButtons(root); // panels are template instances inside root
             play.Focus();
         }
 
