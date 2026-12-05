@@ -112,3 +112,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Unity crash-recovery scene backups (created after an Editor crash, never shared)
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+
+# Unity Version Control (Plastic SCM) workspace files: this project uses git
+.plastic/
+ignore.conf
