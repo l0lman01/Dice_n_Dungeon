@@ -1,6 +1,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using static Unity.Cinemachine.CinemachineFreeLookModifier;
 
 public class PlayerStats : MonoBehaviour
 {
@@ -8,7 +9,7 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] private float baseMoveSpeed = 5f;
     [SerializeField] private float baseAttackDamage = 1f;
     [SerializeField] private float baseAttackSpeed = 1.5f;
-    [SerializeField] private int baseHealthRegenerationTimer = 30;
+    [SerializeField] private int baseHealthRegenerationTimer = 3;
     [SerializeField] private float baseResurectionChance = 0f;
     [SerializeField] private float baseBlockChance = 0f;
 
@@ -41,7 +42,6 @@ public class PlayerStats : MonoBehaviour
     public float AttackDamage =>
         CalculateModifiedStat(baseAttackDamage, damageModifiers);
 
-    // Nombre d'attaques par seconde.
     public float AttackSpeed =>
         CalculateModifiedStat(baseAttackSpeed, attackSpeedModifiers);
 
@@ -59,11 +59,11 @@ public class PlayerStats : MonoBehaviour
         }
     }
 
-    public float Resurection =>
-        CalculateModifiedStat(baseResurectionChance, resurectionChanceModifiers);
+    public float ResurectionChance =>
+        AddModifiedStat(baseResurectionChance, resurectionChanceModifiers);
 
     public float BlockChance =>
-        CalculateModifiedStat(baseBlockChance, blockChanceModifiers);
+        AddModifiedStat(baseBlockChance, blockChanceModifiers);
 
     private float CalculateModifiedStat(
         float baseValue,
@@ -75,6 +75,18 @@ public class PlayerStats : MonoBehaviour
             multiplier *= modifier;
 
         return Mathf.Max(0f, baseValue * multiplier);
+    }
+
+    private float AddModifiedStat(
+        float baseValue,
+        Dictionary<Object, float> modifiers)
+    {
+        float addition = 0f;
+
+        foreach (float modifier in modifiers.Values)
+            addition = modifier;
+
+        return Mathf.Max(0f, baseValue + addition);
     }
 
     // --------------------------------------------------

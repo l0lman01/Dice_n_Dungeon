@@ -307,10 +307,6 @@ public class PlayerActions : MonoBehaviour
         Vector3 worldRotationAxis =
             transform.TransformDirection(localRotationAxis);
 
-        Debug.Log($"Dodge axis: {worldRotationAxis}");
-        Debug.Log($"Player rotation start: {rb.rotation.eulerAngles}");
-        Debug.Log($"Dice rotation start: {diceVisual.rotation.eulerAngles}");
-
         // Rotation originale de 90 degrés.
         Quaternion startRotation = diceVisual.rotation;
 
@@ -430,9 +426,6 @@ public class PlayerActions : MonoBehaviour
 
         // Termine exactement la rotation.
         diceVisual.rotation = targetRotation;
-
-        Debug.Log($"Player rotation end: {rb.rotation.eulerAngles}");
-        Debug.Log($"Dice rotation end: {diceVisual.rotation.eulerAngles}");
 
         EndDodge();
     }

@@ -16,15 +16,15 @@ public class HerosLuck : PassiveEffectData
         if (levelData == null)
             return;
 
-        float multiplier = 1f + levelData.Value;
+        float blockChance = levelData.Value;
 
         context.PlayerStats.AddHerosLuckModifier(
             this,
-            multiplier
+            blockChance
         );
 
         Debug.Log(
-            $"Hero's Luck activated! Level {level}: +{levelData.Value * 100}% to block incoming attacks."
+            $"Hero's Luck activated! Level {level}: +{levelData.Value}% to block incoming attacks."
         );
     }
 

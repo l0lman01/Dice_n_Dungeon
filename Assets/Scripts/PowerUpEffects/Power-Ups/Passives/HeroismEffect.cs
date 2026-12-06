@@ -16,15 +16,15 @@ public class Heroism : PassiveEffectData
         if (levelData == null)
             return;
 
-        float multiplier = 1f + levelData.Value;
+        float addition = levelData.Value;
 
         context.PlayerStats.AddHeroismModifier(
             this,
-            multiplier
+            addition
         );
 
         Debug.Log(
-            $"Heroism activated! Level {level}: +{levelData.Value * 100}% to resurect."
+            $"Heroism activated! Level {level}: +{levelData.Value}% to resurect."
         );
     }
 
