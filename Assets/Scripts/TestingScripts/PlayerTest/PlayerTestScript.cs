@@ -18,6 +18,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("Stats")]
     [SerializeField] private PlayerStats playerStats;
 
+    [Header("Animation")]
+    [SerializeField] private PlayerAnimationController animationController;
+
     private Rigidbody rb;
     private PlayerTestInputHandler inputHandler;
 
@@ -32,6 +35,8 @@ public class PlayerMovement : MonoBehaviour
         inputHandler = GetComponent<PlayerTestInputHandler>();
         if (playerStats == null)
             playerStats = GetComponent<PlayerStats>();
+        if (animationController == null)
+            animationController = GetComponent<PlayerAnimationController>();
     }
 
     private void Update()
@@ -48,6 +53,9 @@ public class PlayerMovement : MonoBehaviour
     public void SetDodging(bool value)
     {
         IsDodging = value;
+
+        if (value)
+            animationController?.SetMoving(false);
     }
 
     private void CalculateMovement()
@@ -75,6 +83,10 @@ public class PlayerMovement : MonoBehaviour
 
         movementDirection =
             Vector3.ClampMagnitude(movementDirection, 1f);
+
+        animationController?.SetMoving(
+        movementDirection.sqrMagnitude > 0.01f
+        );
 
         bool isDiagonal =
             Mathf.Abs(input.x) > diagonalInputThreshold &&

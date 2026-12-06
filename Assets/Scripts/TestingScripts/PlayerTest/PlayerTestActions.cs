@@ -19,6 +19,7 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private PlayerStats playerStats;
+    [SerializeField] private PlayerAnimationController animationController;
 
     [Header("Melee Attack")]
     [SerializeField] private float attackDamage = 1f;
@@ -40,12 +41,16 @@ public class PlayerActions : MonoBehaviour
     private bool canAttack = true;
     private bool isDodging;
 
+    private bool useFirstAttack = true;
+
     private void Awake()
     {
         if (rb == null)
             rb = GetComponent<Rigidbody>();
         if (playerStats == null)
             playerStats = GetComponent<PlayerStats>();
+        if (animationController == null)
+            animationController = GetComponent<PlayerAnimationController>();
     }
 
     private void OnEnable()
@@ -90,6 +95,13 @@ public class PlayerActions : MonoBehaviour
     {
         if (!canAttack || isDodging)
             return;
+
+        if (useFirstAttack)
+            animationController?.PlayAttack1();
+        else
+            animationController?.PlayAttack2();
+
+        useFirstAttack = !useFirstAttack;
 
         StartCoroutine(AttackCooldown());
 
