@@ -240,6 +240,7 @@ GameObject:
   - component: {fileID: 1130077533145008352}
   - component: {fileID: 1241568452772707433}
   - component: {fileID: 5321308593514912871}
+  - component: {fileID: 6936792441318085521}
   m_Layer: 7
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -406,6 +407,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationController
   animator: {fileID: 7149292111689113277}
+--- !u!114 &6936792441318085521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8849752941301571483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52de7c72b051c5e42a688ae0b5c83871, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDropController
+  characterHealth: {fileID: 2083989010124591829}
+  rewardSpawner: {fileID: 0}
+  dropTable: {fileID: 11400000, guid: a6c7a36dd9557a9468cc21b8b354477b, type: 2}
+  spawnOffset: {x: 0, y: 0.5, z: 0}
 --- !u!1001 &3629328342223414060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -474,6 +491,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ennemy_Anim_Idle
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 559764f761f0ac942a0db41bbfb5b77e, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 2f322a2a8fe2330419cf1371aa779819, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

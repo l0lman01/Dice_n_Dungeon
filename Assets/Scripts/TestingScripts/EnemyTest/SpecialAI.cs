@@ -473,7 +473,7 @@ public class SpecialAI : MonoBehaviour
         if (!enemyCombat.IsTargetInRange(target))
             return;
 
-        enemyCombat.TryAttack(target);
+        enemyCombat.TryAttack(target, dashDamage);
         hasDealtDamage = true;
     }
 }

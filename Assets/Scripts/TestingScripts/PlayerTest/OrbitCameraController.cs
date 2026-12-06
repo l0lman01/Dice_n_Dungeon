@@ -13,7 +13,10 @@ public class OrbitCameraController : MonoBehaviour
 
     [Header("Boss Focus")]
     [SerializeField, Range(0f, 1f)]
-    private float bossFocusWeight = 0.5f;
+    private float bossFocusWeight = 0.25f;
+
+    [SerializeField, Range(0f, 1f)]
+    private float bossLookWeight = 0.5f;
 
     [SerializeField] private float focusSmoothSpeed = 5f;
     [SerializeField] private float rotationSmoothSpeed = 4f;
@@ -74,18 +77,7 @@ public class OrbitCameraController : MonoBehaviour
         if (target == null)
             return;
 
-        Vector3 playerFocus = target.position + targetOffset;
-
-        Vector3 desiredPosition = playerFocus;
-
-        if (isBossFocusActive && bossTarget != null)
-        {
-            desiredPosition = Vector3.Lerp(
-                playerFocus,
-                bossTarget.position,
-                bossFocusWeight
-            );
-        }
+        Vector3 desiredPosition = target.position + targetOffset;
 
         transform.position = Vector3.Lerp(
             transform.position,
@@ -96,12 +88,22 @@ public class OrbitCameraController : MonoBehaviour
 
     private void UpdateAutomaticRotation()
     {
-        Vector3 direction = bossTarget.position - transform.position;
+        if (target == null || bossTarget == null)
+            return;
+
+        Vector3 playerFocus = target.position + targetOffset;
+        Vector3 bossFocus = bossTarget.position;
+
+        Vector3 focusPoint = Vector3.Lerp(
+            playerFocus,
+            bossFocus,
+            bossLookWeight
+        );
+
+        Vector3 direction = focusPoint - transform.position;
 
         if (direction.sqrMagnitude < 0.001f)
             return;
-
-        direction.Normalize();
 
         Quaternion targetRotation = Quaternion.LookRotation(direction);
 

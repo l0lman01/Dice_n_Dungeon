@@ -111,7 +111,12 @@ public class DiceEquipment : MonoBehaviour
             $"Effect equipped: {newEffect.EffectName} " +
             $"on face {selectedSlot + 1}. " +
             $"Replaced: {(replacedEffect != null ? replacedEffect.EffectName : "None")}"
+
         );
+        Debug.Log(
+    $"[DiceEquipment] Sending event from {name} | ID: {GetEntityId()}",
+    this
+);
 
         return selectedSlot;
     }
