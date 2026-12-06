@@ -1665,6 +1665,7 @@ MonoBehaviour:
   diagonalInputThreshold: 0.1
   cameraTransform: {fileID: 0}
   playerStats: {fileID: 0}
+  animationController: {fileID: 0}
 --- !u!114 &2167074825120795873
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1698,6 +1699,7 @@ MonoBehaviour:
   cameraTransform: {fileID: 0}
   playerMovement: {fileID: 8799817095756737780}
   playerStats: {fileID: 0}
+  animationController: {fileID: 0}
   attackDamage: 1
   attackRange: 1.2
   attackRadius: 1
@@ -1859,10 +1861,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 6146761975604046861}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f22ed6445abf6ee4cbeef7af3c599521, type: 3}
+  m_Script: {fileID: 11500000, guid: 764041d3c8a012f4cb0e605e009c6c7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
-  animator: {fileID: 0}
+  animator: {fileID: 760283679723616286}
 --- !u!1 &8540097490570191854
 GameObject:
   m_ObjectHideFlags: 0
