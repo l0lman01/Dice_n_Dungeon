@@ -77,7 +77,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8895265618904290781
 Transform:
   m_ObjectHideFlags: 0
@@ -207,6 +207,7 @@ GameObject:
   - component: {fileID: -3587150854062440839}
   - component: {fileID: 4217115717946473227}
   - component: {fileID: 5656150178486521826}
+  - component: {fileID: 5224077084416203261}
   m_Layer: 7
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -251,8 +252,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1.5, z: 1}
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Size: {x: 1, y: 1.75, z: 1}
+  m_Center: {x: 0, y: 0.85, z: 0}
 --- !u!54 &1196753115135921790
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -299,6 +300,7 @@ MonoBehaviour:
   debugAutoRestore: 0
   destroyOnDeath: 1
   destroyDelay: 0.3
+  playerStats: {fileID: 0}
 --- !u!114 &-3587150854062440839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -312,6 +314,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   rb: {fileID: 1196753115135921790}
+  animationController: {fileID: 5224077084416203261}
   moveSpeed: 3.5
   rotationSpeed: 540
   stoppingDistance: 8
@@ -358,6 +361,19 @@ MonoBehaviour:
   castDuration: 1
   areaRadius: 2
   areaDamage: 1.5
+--- !u!114 &5224077084416203261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7149480229544809209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd0ab116d3e41b34ea08f0a0f4b4eccc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationController
+  animator: {fileID: 2859178798506689138}
 --- !u!1 &8929864578475485834
 GameObject:
   m_ObjectHideFlags: 0
@@ -488,11 +504,20 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ennemy_Anim_Idle
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 3ecd1ddc5bde77b4b88a52b16f0f5a95, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 14ac2978a2bc3c642aa037461422ce2c, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3ecd1ddc5bde77b4b88a52b16f0f5a95, type: 3}
+--- !u!95 &2859178798506689138 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 3ecd1ddc5bde77b4b88a52b16f0f5a95, type: 3}
+  m_PrefabInstance: {fileID: 8558882588361588707}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8164457829368600584 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3ecd1ddc5bde77b4b88a52b16f0f5a95, type: 3}

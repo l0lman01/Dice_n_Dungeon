@@ -6,6 +6,7 @@ public class EnemyMovement : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Rigidbody rb;
+    [SerializeField] private EnemyAnimationController animationController;
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 3.5f;
@@ -49,15 +50,34 @@ public class EnemyMovement : MonoBehaviour
     {
         if (rb == null)
             rb = GetComponent<Rigidbody>();
+
+        if (animationController == null)
+            animationController = GetComponent<EnemyAnimationController>();
     }
 
     private void FixedUpdate()
     {
+        UpdateMovementAnimation();
+
         if (target == null || IsBeingKnockedBack || movementLocked)
             return;
 
         RotateTowardsTarget();
         MoveTowardsTarget();
+    }
+
+    private void UpdateMovementAnimation()
+    {
+        if (animationController == null)
+            return;
+
+        bool shouldMove =
+            target != null &&
+            !IsBeingKnockedBack &&
+            !movementLocked &&
+            DistanceToTarget > stoppingDistance;
+
+        animationController.SetMoving(shouldMove);
     }
 
     public void SetTarget(Transform newTarget)

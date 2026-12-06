@@ -13,6 +13,7 @@ public class MeleeAI : MonoBehaviour
     private EnemyController enemyController;
     private EnemyMovement enemyMovement;
     private EnemyCombat enemyCombat;
+    private EnemyAnimationController animationController;
 
     private float nextAttackTime;
     private bool isAttacking;
@@ -22,6 +23,7 @@ public class MeleeAI : MonoBehaviour
         enemyController = GetComponent<EnemyController>();
         enemyMovement = GetComponent<EnemyMovement>();
         enemyCombat = GetComponent<EnemyCombat>();
+        animationController = GetComponent<EnemyAnimationController>();
     }
 
     private void Update()
@@ -50,6 +52,9 @@ public class MeleeAI : MonoBehaviour
         nextAttackTime = Time.time + enemyCombat.AttackCooldown;
 
         Debug.Log($"{name} prepares an attack!");
+
+        if (animationController != null)
+            animationController.PlayAttack();
 
         yield return new WaitForSeconds(attackWindup);
 

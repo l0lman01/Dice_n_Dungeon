@@ -447,6 +447,7 @@ MonoBehaviour:
   debugAutoRestore: 0
   destroyOnDeath: 1
   destroyDelay: 0.3
+  playerStats: {fileID: 0}
 --- !u!114 &3456165825435267008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -460,6 +461,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   rb: {fileID: -3140802930706052413}
+  animationController: {fileID: 0}
   moveSpeed: 3.5
   rotationSpeed: 540
   stoppingDistance: 1.5
@@ -494,8 +496,8 @@ MonoBehaviour:
   visualRoot: {fileID: 3956052355406175006}
   leftWingPivot: {fileID: 4785158610756143757}
   rightWingPivot: {fileID: 4508183114842649530}
-  leftWingAxis: {x: 1, y: 0, z: 0}
-  rightWingAxis: {x: 1, y: 0, z: 0}
+  leftWingAxis: {x: 0, y: 0, z: -1}
+  rightWingAxis: {x: 0, y: 0, z: -1}
   normalFlapFrequency: 4
   normalFlapAmplitude: 15
   preparationFlapFrequency: 18
@@ -554,10 +556,20 @@ MonoBehaviour:
   enemyCombat: {fileID: -4106492647386831148}
   visuals: {fileID: 8593989384315018964}
   roamingDistance: 4
-  roamingSpeed: 2.5
+  minRoamingDistance: 2
+  roamingSpeed: 4
   roamingDurationMin: 1.5
   roamingDurationMax: 3
-  distanceCorrectionStrength: 1.5
+  hoverDurationMin: 0.4
+  hoverDurationMax: 0.8
+  movementDistanceMin: 1
+  movementDistanceMax: 2
+  zigzagAngle: 55
+  randomAngleVariation: 20
+  approachDistancePerPoint: 0.4
+  roamingPointReachDistance: 0.2
+  movementDurationMin: 0.2
+  movementDurationMax: 0.35
   preparationDuration: 0.35
   dashSpeed: 12
   dashDuration: 0.4

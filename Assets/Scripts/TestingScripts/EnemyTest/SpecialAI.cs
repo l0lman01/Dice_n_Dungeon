@@ -25,13 +25,29 @@ public class SpecialAI : MonoBehaviour
 
     [Header("Roaming")]
     [SerializeField] private float roamingDistance = 4f;
-    [SerializeField] private float roamingSpeed = 2.5f;
+    [SerializeField] private float minRoamingDistance = 2f;
+    [SerializeField] private float roamingSpeed = 6f;
     [SerializeField] private float roamingDurationMin = 1.5f;
     [SerializeField] private float roamingDurationMax = 3f;
-    [SerializeField] private float distanceCorrectionStrength = 1.5f;
+
+    [Header("Roaming - Hover")]
+    [SerializeField] private float hoverDurationMin = 0.4f;
+    [SerializeField] private float hoverDurationMax = 0.8f;
+
+    [Header("Roaming - Movement")]
+    [SerializeField] private float movementDistanceMin = 1f;
+    [SerializeField] private float movementDistanceMax = 2f;
+    [SerializeField] private float zigzagAngle = 55f;
+    [SerializeField] private float randomAngleVariation = 20f;
+    [SerializeField] private float approachDistancePerPoint = 0.4f;
+    [SerializeField] private float roamingPointReachDistance = 0.2f;
+    [SerializeField] private float movementDurationMin = 0.2f;
+    [SerializeField] private float movementDurationMax = 0.35f;
 
     [Header("Dash Preparation")]
     [SerializeField] private float preparationDuration = 0.35f;
+    [SerializeField] private float dashEngagementRange = 3f;
+
 
     [Header("Dash Attack")]
     [SerializeField] private float dashSpeed = 12f;
@@ -51,7 +67,13 @@ public class SpecialAI : MonoBehaviour
     private AIState currentState;
     private float stateTimer;
 
+
+    private Vector3 roamingTargetPosition;
+    private float roamingBaseAngle;
+    private int zigzagDirection = 1;
     private float roamingDuration;
+    private float roamingPhaseTimer;
+    private bool isRoamingMoving;
     private int orbitDirection = 1;
 
     private Vector3 dashDirection;
@@ -91,10 +113,31 @@ public class SpecialAI : MonoBehaviour
 
         switch (currentState)
         {
+
+
             case AIState.Roaming:
                 if (stateTimer >= roamingDuration)
-                    EnterPreparingDash();
+                {
+                    Transform target = enemyController.Target;
+
+                    if (target != null &&
+                        GetHorizontalDistanceToTarget(target) <= dashEngagementRange)
+                    {
+                        EnterPreparingDash();
+                    }
+                    else
+                    {
+                        // Le joueur est trop éloigné :
+                        // on recommence un cycle de rôdage.
+                        EnterRoaming();
+                    }
+                }
+                else
+                {
+                    UpdateRoamingPhase();
+                }
                 break;
+
 
             case AIState.PreparingDash:
                 if (stateTimer >= preparationDuration)
@@ -155,6 +198,44 @@ public class SpecialAI : MonoBehaviour
     // STATE TRANSITIONS
     // --------------------------------------------------
 
+
+    private void UpdateRoamingPhase()
+    {
+        roamingPhaseTimer -= Time.deltaTime;
+
+        if (roamingPhaseTimer > 0f)
+            return;
+
+        if (isRoamingMoving)
+        {
+            // Fin du déplacement : retour au vol stationnaire.
+            isRoamingMoving = false;
+
+            roamingPhaseTimer = Random.Range(
+                hoverDurationMin,
+                hoverDurationMax
+            );
+        }
+        else
+        {
+            Transform target = enemyController.Target;
+
+            if (target == null)
+                return;
+
+            GenerateRoamingPoint(target);
+
+            isRoamingMoving = true;
+
+            // Durée indépendante de la vitesse.
+            roamingPhaseTimer = Random.Range(
+                movementDurationMin,
+                movementDurationMax
+            );
+        }
+    }
+
+
     private void EnterRoaming()
     {
         currentState = AIState.Roaming;
@@ -166,6 +247,30 @@ public class SpecialAI : MonoBehaviour
         );
 
         orbitDirection = Random.value > 0.5f ? 1 : -1;
+        zigzagDirection = Random.value > 0.5f ? 1 : -1;
+
+        isRoamingMoving = false;
+
+        roamingPhaseTimer = Random.Range(
+            hoverDurationMin,
+            hoverDurationMax
+        );
+
+        Transform target = enemyController.Target;
+
+        if (target != null)
+        {
+            Vector3 radialDirection = rb.position - target.position;
+            radialDirection.y = 0f;
+
+            if (radialDirection.sqrMagnitude > 0.001f)
+            {
+                roamingBaseAngle = Mathf.Atan2(
+                    radialDirection.x,
+                    radialDirection.z
+                ) * Mathf.Rad2Deg;
+            }
+        }
 
         visuals.SetFlying();
     }
@@ -224,39 +329,86 @@ public class SpecialAI : MonoBehaviour
     // MOVEMENT
     // --------------------------------------------------
 
+    private void GenerateRoamingPoint(Transform target)
+    {
+        float angleVariation = Random.Range(
+            -randomAngleVariation,
+            randomAngleVariation
+        );
+
+        float targetAngle =
+            roamingBaseAngle +
+            zigzagDirection * zigzagAngle +
+            angleVariation;
+
+        // Change progressivement la direction générale.
+        roamingBaseAngle += orbitDirection * Random.Range(15f, 35f);
+
+        zigzagDirection *= -1;
+
+        float currentDistance = Vector3.Distance(
+            rb.position,
+            target.position
+        );
+
+        float desiredDistance = Mathf.Clamp(
+            currentDistance - approachDistancePerPoint,
+            minRoamingDistance,
+            roamingDistance
+        );
+
+        float movementDistance = Random.Range(
+            movementDistanceMin,
+            movementDistanceMax
+        );
+
+        float targetDistance = Mathf.Min(
+            desiredDistance,
+            currentDistance + movementDistance
+        );
+
+        targetDistance = Mathf.Max(
+            minRoamingDistance,
+            targetDistance
+        );
+
+        Vector3 radialDirection =
+            Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
+
+        roamingTargetPosition =
+            target.position + radialDirection * targetDistance;
+
+        roamingTargetPosition.y = rb.position.y;
+    }
+
     private void MoveAroundTarget(Transform target)
     {
-        Vector3 toTarget = GetDirectionToTarget(target);
-
-        Vector3 tangent = Vector3.Cross(
-            Vector3.up,
-            toTarget
-        ) * orbitDirection;
-
-        float distance = enemyMovement.DistanceToTarget;
-
-        float distanceDifference = distance - roamingDistance;
-
-        Vector3 correction = Vector3.zero;
-
-        if (Mathf.Abs(distanceDifference) > 0.5f)
+        if (isRoamingMoving)
         {
-            correction = toTarget *
-                Mathf.Clamp(
-                    distanceDifference * distanceCorrectionStrength,
-                    -roamingSpeed,
+            Vector3 directionToPoint =
+                roamingTargetPosition - rb.position;
+
+            directionToPoint.y = 0f;
+
+            if (directionToPoint.magnitude <= roamingPointReachDistance)
+            {
+                isRoamingMoving = false;
+
+                roamingPhaseTimer = Random.Range(
+                    hoverDurationMin,
+                    hoverDurationMax
+                );
+            }
+            else
+            {
+                MoveInDirection(
+                    directionToPoint.normalized,
                     roamingSpeed
                 );
+            }
         }
 
-        Vector3 desiredDirection = tangent + correction;
-
-        if (desiredDirection.sqrMagnitude > 0.001f)
-        {
-            desiredDirection.Normalize();
-            MoveInDirection(desiredDirection, roamingSpeed);
-            FaceDirection(toTarget);
-        }
+        FaceDirection(GetDirectionToTarget(target));
     }
 
     private void MoveInDirection(Vector3 direction, float speed)
@@ -279,6 +431,16 @@ public class SpecialAI : MonoBehaviour
             ? direction.normalized
             : transform.forward;
     }
+
+
+    private float GetHorizontalDistanceToTarget(Transform target)
+    {
+        Vector3 difference = target.position - rb.position;
+        difference.y = 0f;
+
+        return difference.magnitude;
+    }
+
 
     private void FaceDirection(Vector3 direction)
     {

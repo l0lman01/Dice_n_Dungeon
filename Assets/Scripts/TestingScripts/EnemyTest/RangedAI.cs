@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ public class RangedAI : MonoBehaviour
 
     [Header("General")]
     [SerializeField] private float attackRange = 12f;
+    [SerializeField] private float attackRecoveryDuration = 1f;
 
     [Header("Projectile Attack")]
     [SerializeField] private float projectileCooldown = 2f;
@@ -30,9 +32,11 @@ public class RangedAI : MonoBehaviour
 
     private EnemyController enemyController;
     private EnemyMovement enemyMovement;
+    private EnemyAnimationController animationController;
 
     private float nextProjectileTime;
     private float nextGroundSpellTime;
+    private float nextAttackTime;
 
     private bool isAttacking;
 
@@ -40,10 +44,14 @@ public class RangedAI : MonoBehaviour
     {
         enemyController = GetComponent<EnemyController>();
         enemyMovement = GetComponent<EnemyMovement>();
+        animationController = GetComponent<EnemyAnimationController>();
     }
 
     private void Update()
     {
+        if (isAttacking || Time.time < nextAttackTime)
+            return;
+
         if (enemyMovement.DistanceToTarget >
             enemyMovement.StoppingDistance + 0.1f)
         {
@@ -89,6 +97,10 @@ public class RangedAI : MonoBehaviour
         }
 
         nextProjectileTime = Time.time + projectileCooldown;
+        nextAttackTime = Time.time + attackRecoveryDuration;
+
+        if (animationController != null)
+            animationController.PlayProjectile();
 
         Vector3 predictedPosition =
             GetPredictedTargetPosition(target);
@@ -148,6 +160,12 @@ public class RangedAI : MonoBehaviour
         nextGroundSpellTime =
             Time.time + groundSpellCooldown;
 
+        if (animationController != null)
+        {
+            animationController.SetCasting(true);
+            animationController.PlayCasting();
+        }
+
         // Immobilisation volontaire pendant toute la séquence.
         enemyMovement.SetMovementLocked(true);
 
@@ -168,9 +186,15 @@ public class RangedAI : MonoBehaviour
             )
         );
 
+        if (animationController != null)
+            animationController.SetCasting(false);
+
         enemyMovement.SetMovementLocked(false);
 
         isAttacking = false;
+
+        // Le délai commun commence après la fin du sort.
+        nextAttackTime = Time.time + attackRecoveryDuration;
     }
 
     private void OnDrawGizmosSelected()

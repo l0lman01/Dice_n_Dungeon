@@ -125,6 +125,7 @@ public class SpecialEnemyVisuals : MonoBehaviour
         );
     }
 
+
     private void AnimateWings()
     {
         flapTimer += Time.deltaTime * currentFlapFrequency * Mathf.PI * 2f;
@@ -145,7 +146,7 @@ public class SpecialEnemyVisuals : MonoBehaviour
         if (rightWingPivot != null)
         {
             Quaternion flapRotation = Quaternion.AngleAxis(
-                -flap,
+                flap,
                 rightWingAxis.normalized
             );
 
@@ -153,6 +154,7 @@ public class SpecialEnemyVisuals : MonoBehaviour
                 rightWingInitialRotation * flapRotation;
         }
     }
+
 
     private void AnimateBody()
     {
