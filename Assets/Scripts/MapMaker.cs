@@ -221,11 +221,11 @@ public class MapMaker : MonoBehaviour
                         break;
                     //Keyroom
                     case 3:
-                        Instantiate(KeyModules[Random.Range(0, mapModules.Count + 1)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(KeyModules[Random.Range(0, KeyModules.Count - 1)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Room
                     case 4:
-                        Instantiate(mapModules[Random.Range(0, mapModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        Instantiate(mapModules[Random.Range(0, mapModules.Count - 1)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Void
                     case 255:
