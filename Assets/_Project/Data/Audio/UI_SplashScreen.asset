@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39d3e41d821dfd547b8b2f7298806d2b, type: 3}
   m_Name: UI_SplashScreen
   m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 555a860479a04c641b1a32d9a833edc9, type: 3}
   volume: 1
   pitchRange: {x: 0.95, y: 1.05}
   spatialBlend: 0

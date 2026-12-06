@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 148720912}
   - component: {fileID: 148720911}
   - component: {fileID: 148720913}
+  - component: {fileID: 148720914}
   m_Layer: 0
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -324,6 +325,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd0dc6924feb4b77b562097950a6b55e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Cinemachine::DiceNDungeon.CameraControl.CameraSensitivity
+--- !u!114 &148720914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 148720908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b13f297c922ae7f4085406966d85184b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Cinemachine::DiceNDungeon.CameraControl.CameraTeleportWarp
+  teleporter: {fileID: 0}
 --- !u!1 &187588907
 GameObject:
   m_ObjectHideFlags: 0
@@ -676,6 +690,8 @@ GameObject:
   - component: {fileID: 543354634}
   - component: {fileID: 543354633}
   - component: {fileID: 543354632}
+  - component: {fileID: 543354637}
+  - component: {fileID: 543354638}
   m_Layer: 0
   m_Name: Game UI
   m_TagString: Untagged
@@ -715,6 +731,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::DiceNDungeon.Inputs.MenuInputReader
   pauseActionName: Menu/Pause
   pressFActionName: Menu/PressF
+  mapActionName: Menu/Map
 --- !u!114 &543354634
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -770,6 +787,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &543354637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 543354631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 660cda7c2bc50c8479a8b805b7e026a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.UI::DiceNDungeon.UI.ScreenFadeController
+  fadeChannel: {fileID: 11400000, guid: 34ab2f5f4a795974ab2b4cb9b19b7ef3, type: 2}
+--- !u!114 &543354638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 543354631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4df87080ca30a2244b454774924f6ae7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.UI::DiceNDungeon.UI.MapController
+  player: {fileID: 0}
+  roomScanInterval: 1
 --- !u!1 &1184131571
 GameObject:
   m_ObjectHideFlags: 0

@@ -29,6 +29,7 @@ namespace DiceNDungeon.Loot
             if (definition == null || !definition.TryApply(context)) return false;
 
             if (definition.CollectSound != null) definition.CollectSound.Play(transform.position);
+            if (definition.CollectVfx != null) definition.CollectVfx.Play(transform.position, transform);
             if (debugLogs) Debug.Log($"Loot: collected {definition.DisplayName}", this);
             Collected?.Invoke(definition);
             return true;
