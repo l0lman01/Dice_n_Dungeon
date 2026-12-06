@@ -15,4 +15,4 @@ MonoBehaviour:
   pickupName: 
   worldPrefab: {fileID: 4782379449908490352, guid: e3596f168a44a124bbe4ae45045799f9, type: 3}
   icon: {fileID: 0}
-  effectData: {fileID: 11400000, guid: 84b2da0c28a87fc49a117acb4f9113b9, type: 2}
+  effectData: {fileID: 11400000, guid: f6d32a43a115857498518f577e077bc0, type: 2}

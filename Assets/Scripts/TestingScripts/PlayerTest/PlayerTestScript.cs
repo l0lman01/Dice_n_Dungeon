@@ -1,4 +1,6 @@
 
+using System.Collections;
+using UnityEditor.Rendering;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -18,8 +20,8 @@ public class PlayerMovement : MonoBehaviour
     [Header("Stats")]
     [SerializeField] private PlayerStats playerStats;
 
-    [Header("Animation")]
-    [SerializeField] private PlayerAnimationController animationController;
+    [Header("Health")]
+    [SerializeField] private CharacterHealth playerHealth;
 
     private Rigidbody rb;
     private PlayerTestInputHandler inputHandler;
@@ -27,7 +29,16 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 movementDirection;
     private Vector3 facingDirection;
 
+    private Timer healthRegenTimer = new();
+    private bool timerIsRunning = false;
+    private float timeRemaining;
+
     public bool IsDodging { get; private set; }
+
+    private void Start()
+    {
+        timeRemaining = playerStats.HealthRegenerationTimer;
+    }
 
     private void Awake()
     {
@@ -35,8 +46,6 @@ public class PlayerMovement : MonoBehaviour
         inputHandler = GetComponent<PlayerTestInputHandler>();
         if (playerStats == null)
             playerStats = GetComponent<PlayerStats>();
-        if (animationController == null)
-            animationController = GetComponent<PlayerAnimationController>();
     }
 
     private void Update()
@@ -48,14 +57,12 @@ public class PlayerMovement : MonoBehaviour
     {
         Move();
         Rotate();
+        ApplyRegeneration();
     }
 
     public void SetDodging(bool value)
     {
         IsDodging = value;
-
-        if (value)
-            animationController?.SetMoving(false);
     }
 
     private void CalculateMovement()
@@ -83,10 +90,6 @@ public class PlayerMovement : MonoBehaviour
 
         movementDirection =
             Vector3.ClampMagnitude(movementDirection, 1f);
-
-        animationController?.SetMoving(
-        movementDirection.sqrMagnitude > 0.01f
-        );
 
         bool isDiagonal =
             Mathf.Abs(input.x) > diagonalInputThreshold &&
@@ -138,5 +141,49 @@ public class PlayerMovement : MonoBehaviour
         );
 
         rb.MoveRotation(newRotation);
+    }
+
+    private void ApplyRegeneration()
+    {
+        //Regeneration Effect
+        //if (playerStats.IsInCombat)
+        //if(true)
+        //{
+        //
+        //}
+        /*else
+        {
+            healthRegenTimer.timerIsRunning = false;
+        }*/
+        //healthRegenTimer.timerIsRunning = true;
+        //print($"timer: {healthRegenTimer.timeRemaining}");
+        if (timeRemaining > 0 && !timerIsRunning)
+        {
+            timerIsRunning = true;
+            StartCoroutine(RegenTimer(healthRegenTimer.timeRemaining));
+            timerIsRunning = false;
+        }
+        else
+        {
+            timeRemaining = playerStats.HealthRegenerationTimer;
+        }
+        //yield return new WaitForSeco  nds(playerStats.HealthRegenerationTimer);
+        //print(healthRegenTimer.timeRemaining);
+        //if (healthRegenTimer.timeRemaining == 0)
+        /*{
+            healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
+        }*/
+    }
+    public IEnumerator RegenTimer(float wait)
+    {
+        yield return new WaitForSeconds(wait);
+        timeRemaining = playerStats.HealthRegenerationTimer;
+        playerHealth.RestoreHealth(1);
+        timerIsRunning = false;
+        print("Happened");
+    }
+    private void Temp()
+    {
+        timerIsRunning = false;
     }
 }

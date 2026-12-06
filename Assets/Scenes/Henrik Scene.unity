@@ -852,66 +852,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1889074790}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &2012677516
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2012677518}
-  - component: {fileID: 2012677517}
-  m_Layer: 0
-  m_Name: MapMaker (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2012677517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2012677516}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 91af755fee0ddfd4eb373e363eee0018, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MapMaker
-  mapStart: {fileID: 1135526390}
-  startPosX: -1
-  startPosY: -2
-  mapEnd: {fileID: 897042096}
-  endPosX: -1
-  endPosY: -1
-  mapModules:
-  - {fileID: 1889074790}
-  keyModuleAmount: 5
-  KeyModules:
-  - {fileID: 1093916091}
-  mapBackgroundModules:
-  - {fileID: 1736921311}
-  spacing: 2
-  length: 7
-  width: 7
---- !u!4 &2012677518
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2012677516}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2012938144
 GameObject:
   m_ObjectHideFlags: 0
@@ -1039,67 +979,68 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1001 &5274243022610056378
-PrefabInstance:
+--- !u!1 &2141788470
+GameObject:
   m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2141788472}
+  - component: {fileID: 2141788471}
+  m_Layer: 0
+  m_Name: MapMaker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2141788471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2141788470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91af755fee0ddfd4eb373e363eee0018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapMaker
+  mapStart: {fileID: 1135526390}
+  startPosX: -1
+  startPosY: -1
+  mapEnd: {fileID: 897042096}
+  endPosX: -1
+  endPosY: -1
+  mapStartModule: {fileID: 1135526390}
+  mapEndModule: {fileID: 897042096}
+  mapModules:
+  - {fileID: 1889074790}
+  keyModuleAmount: 5
+  KeyModules:
+  - {fileID: 1093916091}
+  mapBackgroundModules:
+  - {fileID: 1736921311}
+  spacing: 2
+  length: 10
+  width: 10
+--- !u!4 &2141788472
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2141788470}
   serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5912771565595723782, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: mapStart
-      value: 
-      objectReference: {fileID: 1135526390}
-    - target: {fileID: 8385279785088649659, guid: f53143c827370e14fb62a668aa95483d, type: 3}
-      propertyPath: m_Name
-      value: MapMaker
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1107,5 +1048,4 @@ SceneRoots:
   - {fileID: 900166439}
   - {fileID: 2012938146}
   - {fileID: 1017259220}
-  - {fileID: 5274243022610056378}
-  - {fileID: 2012677518}
+  - {fileID: 2141788472}
