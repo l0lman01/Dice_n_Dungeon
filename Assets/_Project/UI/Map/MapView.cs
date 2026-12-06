@@ -9,6 +9,7 @@ namespace DiceNDungeon.UI
     public class MapData
     {
         public readonly List<Rect> Rooms = new();             // revealed rooms' footprints
+        public readonly List<FloorShape> Shapes = new();      // same order as Rooms: walkable floor (null = draw the footprint)
         public readonly List<(Vector2, Vector2)> Links = new(); // room center -> room center, once traveled
         public int Current = -1;                               // index in Rooms of the room the player is in
         public Vector2 Player;                                 // player position
@@ -89,6 +90,13 @@ namespace DiceNDungeon.UI
             painter.strokeColor = outlineColor;
             for (int i = 0; i < Data.Rooms.Count; i++)
             {
+                Color fill = i == Data.Current ? currentColor : roomColor;
+                FloorShape shape = i < Data.Shapes.Count ? Data.Shapes[i] : null;
+                if (shape != null)
+                {
+                    DrawShape(context, painter, projection, shape, fill);
+                    continue;
+                }
                 Rect r = projection.ToPanel(Data.Rooms[i]);
                 painter.BeginPath();
                 painter.MoveTo(new Vector2(r.xMin, r.yMin));
@@ -96,12 +104,46 @@ namespace DiceNDungeon.UI
                 painter.LineTo(new Vector2(r.xMax, r.yMax));
                 painter.LineTo(new Vector2(r.xMin, r.yMax));
                 painter.ClosePath();
-                painter.fillColor = i == Data.Current ? currentColor : roomColor;
+                painter.fillColor = fill;
                 painter.Fill();
                 painter.Stroke();
             }
 
             DrawPlayer(painter, projection.ToPanel(Data.Player));
+        }
+
+        /// <summary>
+        /// The room's real layout: floor rectangles as a plain mesh (no anti-aliasing, so no seams where rectangles
+        /// touch), then the outline (walls, holes) with the painter.
+        /// </summary>
+        private static void DrawShape(MeshGenerationContext context, Painter2D painter, MapProjection projection,
+                                      FloorShape shape, Color fill)
+        {
+            IReadOnlyList<Rect> rects = shape.ToRects();
+            if (rects.Count > 0)
+            {
+                MeshWriteData mesh = context.Allocate(rects.Count * 4, rects.Count * 6);
+                for (int i = 0; i < rects.Count; i++)
+                {
+                    Rect r = projection.ToPanel(rects[i]);
+                    mesh.SetNextVertex(new Vertex { position = new Vector3(r.xMin, r.yMin, Vertex.nearZ), tint = fill });
+                    mesh.SetNextVertex(new Vertex { position = new Vector3(r.xMax, r.yMin, Vertex.nearZ), tint = fill });
+                    mesh.SetNextVertex(new Vertex { position = new Vector3(r.xMax, r.yMax, Vertex.nearZ), tint = fill });
+                    mesh.SetNextVertex(new Vertex { position = new Vector3(r.xMin, r.yMax, Vertex.nearZ), tint = fill });
+                    ushort v = (ushort)(i * 4);
+                    // Clockwise winding (UI Toolkit culls the other side).
+                    mesh.SetNextIndex(v); mesh.SetNextIndex((ushort)(v + 1)); mesh.SetNextIndex((ushort)(v + 2));
+                    mesh.SetNextIndex(v); mesh.SetNextIndex((ushort)(v + 2)); mesh.SetNextIndex((ushort)(v + 3));
+                }
+            }
+
+            painter.BeginPath();
+            foreach ((Vector2 from, Vector2 to) in shape.Outline())
+            {
+                painter.MoveTo(projection.ToPanel(from));
+                painter.LineTo(projection.ToPanel(to));
+            }
+            painter.Stroke();
         }
 
         private void DrawPlayer(Painter2D painter, Vector2 center)

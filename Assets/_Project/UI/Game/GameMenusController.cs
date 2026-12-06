@@ -18,7 +18,7 @@ namespace DiceNDungeon.UI
         [Tooltip("Scene loaded by the 'Main menu' buttons.")]
         [SerializeField] private string mainMenuSceneName = "MainMenu"; // main menu scene name
 
-        [Tooltip("Player health watched for game over. Empty = found automatically in the scene.")]
+        [Tooltip("Player health watched for game over. Empty = found automatically (any IHealthSource on the player, also once it spawns).")]
         [SerializeField] private Health playerHealth; // death triggers the game over screen
 
         [Tooltip("Player roll counted in the end-of-run stats. Empty = found automatically in the scene.")]
@@ -41,6 +41,10 @@ namespace DiceNDungeon.UI
         private VisualElement mapScreen;
         private SettingsPanel settings;
         private ControlsPanel controls;
+        private IHealthSource health; // watched for game over
+        private float nextLookup; // unscaled time of the next player search while none is found
+
+        private const float LookupInterval = 0.5f; // s
 
         public bool IsPaused { get; private set; }
         public bool IsMapOpen { get; private set; }
@@ -56,13 +60,14 @@ namespace DiceNDungeon.UI
                 PlayerDie player = FindAnyObjectByType<PlayerDie>();
                 if (player != null) playerHealth = player.GetComponent<Health>();
             }
+            health = playerHealth;
         }
 
         private void OnEnable()
         {
             input.PausePressed += OnPausePressed;
             input.MapPressed += OnMapPressed;
-            if (playerHealth != null) playerHealth.Died += OnPlayerDied;
+            if (health != null) health.Died += OnPlayerDied;
             if (playerRoll != null) playerRoll.RollEnded += OnRollEnded;
             if (runWonChannel != null) runWonChannel.Raised += OnRunWon;
         }
@@ -71,7 +76,7 @@ namespace DiceNDungeon.UI
         {
             input.PausePressed -= OnPausePressed;
             input.MapPressed -= OnMapPressed;
-            if (playerHealth != null) playerHealth.Died -= OnPlayerDied;
+            if (health != null) health.Died -= OnPlayerDied;
             if (playerRoll != null) playerRoll.RollEnded -= OnRollEnded;
             if (runWonChannel != null) runWonChannel.Raised -= OnRunWon;
         }
@@ -157,6 +162,16 @@ namespace DiceNDungeon.UI
         {
             Show(pauseMenu, true);
             pauseMenu.Q<Button>(focusedButton).Focus();
+        }
+
+        private void Update()
+        {
+            // The player may be spawned after this UI (e.g. inside the map generator's start room): bind when it appears.
+            if (health != null || Time.unscaledTime < nextLookup) return;
+            nextLookup = Time.unscaledTime + LookupInterval;
+            GameObject player = PlayerLookup.Find();
+            health = player != null ? player.GetComponent<IHealthSource>() : null;
+            if (health != null) health.Died += OnPlayerDied;
         }
 
         private void GoToMainMenu() => GameFlow.LoadScene(mainMenuSceneName);

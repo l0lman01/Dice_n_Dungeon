@@ -20,7 +20,7 @@ namespace DiceNDungeon.UI
         [Tooltip("Player abilities. Empty = found automatically in the scene.")]
         [SerializeField] private PlayerAbilities playerAbilities; // source of the ability cooldown
 
-        [Tooltip("Player health. Empty = found automatically in the scene.")]
+        [Tooltip("Player health. Empty = found automatically (any IHealthSource on the player, also once it spawns).")]
         [SerializeField] private Health playerHealth; // source of the HP bar
 
         [Tooltip("Milliseconds the die icon stays enlarged after a new face lands.")]
@@ -34,6 +34,10 @@ namespace DiceNDungeon.UI
         private ProgressBar healthBar;
         private ProgressBar rollBar;
         private ProgressBar abilityBar;
+        private IHealthSource health;
+        private float nextLookup; // unscaled time of the next player search while none is found
+
+        private const float LookupInterval = 0.5f; // s
 
         private void Awake()
         {
@@ -41,6 +45,7 @@ namespace DiceNDungeon.UI
             if (playerRoll == null) playerRoll = FindAnyObjectByType<PlayerRoll>();
             if (playerAbilities == null) playerAbilities = FindAnyObjectByType<PlayerAbilities>();
             if (playerHealth == null && playerDie != null) playerHealth = playerDie.GetComponent<Health>();
+            health = playerHealth;
         }
 
         private void OnEnable()
@@ -66,8 +71,12 @@ namespace DiceNDungeon.UI
             rollBar = root.Q<ProgressBar>("rollBar");
             abilityBar = root.Q<ProgressBar>("abilityBar");
 
-            if (playerDie == null) Debug.LogWarning("HUD: no PlayerDie found in the scene.", this);
-            else if (playerDie.CurrentFace != null) ShowFace(playerDie.CurrentFace);
+            // Without our die player (e.g. the teammate player prefab), only the HP bar applies.
+            bool ourPlayer = playerDie != null;
+            root.Q("facePanel")?.EnableInClassList("is-hidden", !ourPlayer);
+            rollBar?.EnableInClassList("is-hidden", playerRoll == null);
+            abilityBar?.EnableInClassList("is-hidden", playerAbilities == null);
+            if (ourPlayer && playerDie.CurrentFace != null) ShowFace(playerDie.CurrentFace);
         }
 
         private void ShowFace(DieFaceData face)
@@ -95,10 +104,16 @@ namespace DiceNDungeon.UI
 
         private void Update()
         {
-            if (playerHealth != null)
+            if (health == null && Time.unscaledTime >= nextLookup)
             {
-                healthBar.value = playerHealth.Max > 0f ? playerHealth.Current / playerHealth.Max : 0f;
-                healthBar.title = $"HP {Mathf.CeilToInt(playerHealth.Current)} / {Mathf.CeilToInt(playerHealth.Max)}";
+                nextLookup = Time.unscaledTime + LookupInterval;
+                GameObject player = PlayerLookup.Find();
+                if (player != null) health = player.GetComponent<IHealthSource>();
+            }
+            if (health != null)
+            {
+                healthBar.value = health.Max > 0f ? health.Current / health.Max : 0f;
+                healthBar.title = $"HP {Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}";
             }
 
             if (playerRoll != null)

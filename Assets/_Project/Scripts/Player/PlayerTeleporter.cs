@@ -12,8 +12,9 @@ namespace DiceNDungeon.Player
     /// Moves the player somewhere else in the scene behind a fade to black (room transitions). The player is frozen and
     /// invulnerable during the trip. Work that should happen while the screen is black (spawning the new room's enemies)
     /// is passed to <see cref="TryTravel"/>. Fade timings and sounds live here, so room prefabs only need a destination.
+    /// Works with a CharacterController player (ours) or a Rigidbody player (e.g. the teammate prefab: list its movement
+    /// scripts in Pause While Traveling).
     /// </summary>
-    [RequireComponent(typeof(CharacterController))]
     public class PlayerTeleporter : MonoBehaviour, IInvulnerabilitySource
     {
         [Header("Fade")]
@@ -39,7 +40,12 @@ namespace DiceNDungeon.Player
         [Tooltip("Effect played on the player when it arrives.")]
         [SerializeField] private VfxEvent arriveVfx; // arrival flash
 
+        [Header("Other player rigs")]
+        [Tooltip("Components disabled during the trip (e.g. movement/attack scripts of a player without PlayerMotor).")]
+        [SerializeField] private Behaviour[] pauseWhileTraveling; // frozen during the trip
+
         private CharacterController controller;
+        private Rigidbody body;
         private PlayerMotor motor;
 
         public bool IsTraveling { get; private set; }
@@ -53,6 +59,7 @@ namespace DiceNDungeon.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            body = GetComponent<Rigidbody>();
             motor = GetComponent<PlayerMotor>();
         }
 
@@ -61,7 +68,7 @@ namespace DiceNDungeon.Player
             if (!IsTraveling) return;
             // Interrupted (player disabled/destroyed): never leave the screen black or the player frozen.
             if (fadeChannel != null) fadeChannel.Raise(new FadeRequest(0f, 0f));
-            if (motor != null) motor.ClearOverride();
+            Unfreeze();
             IsTraveling = false;
         }
 
@@ -79,13 +86,24 @@ namespace DiceNDungeon.Player
         /// <summary>Instant move, no fade (debug tools, respawns). <paramref name="destination"/> = where the feet go.</summary>
         public void TeleportNow(Vector3 destination)
         {
-            // The root is not always at the feet: offset by the CharacterController's bottom (+ skin, to avoid sinking).
-            Vector3 rootPosition = destination + Vector3.up * (controller.height * 0.5f - controller.center.y + controller.skinWidth);
+            Vector3 rootPosition = destination + Vector3.up * RootAboveFeet();
             Vector3 delta = rootPosition - transform.position;
-            bool wasEnabled = controller.enabled;
-            controller.enabled = false; // a CharacterController overrides transform changes while enabled
-            transform.position = rootPosition;
-            controller.enabled = wasEnabled;
+            if (controller != null)
+            {
+                bool wasEnabled = controller.enabled;
+                controller.enabled = false; // a CharacterController overrides transform changes while enabled
+                transform.position = rootPosition;
+                controller.enabled = wasEnabled;
+            }
+            else
+            {
+                transform.position = rootPosition;
+                if (body != null)
+                {
+                    body.position = rootPosition;
+                    if (!body.isKinematic) body.linearVelocity = Vector3.zero;
+                }
+            }
             Physics.SyncTransforms();
             Teleported?.Invoke(delta);
         }
@@ -107,7 +125,7 @@ namespace DiceNDungeon.Player
 
             if (arriveSound != null) arriveSound.Play(transform.position);
             if (arriveVfx != null) arriveVfx.Play(transform.position, transform);
-            if (motor != null) motor.ClearOverride(); // can move again while the screen clears
+            Unfreeze(); // can move again while the screen clears
             Fade(0f, fadeInSeconds);
             if (fadeInSeconds > 0f) yield return new WaitForSeconds(fadeInSeconds);
 
@@ -115,9 +133,31 @@ namespace DiceNDungeon.Player
             TravelEnded?.Invoke();
         }
 
+        /// <summary>Height of the root above the feet (the root is not always at the feet).</summary>
+        private float RootAboveFeet()
+        {
+            // CharacterController: its bottom (+ skin, to avoid sinking).
+            if (controller != null) return controller.height * 0.5f - controller.center.y + controller.skinWidth;
+            // Otherwise: the bottom of the root's own collider, if any (+ a little, so physics doesn't push it out).
+            var own = GetComponent<Collider>();
+            return own != null ? Mathf.Max(0f, transform.position.y - own.bounds.min.y) + 0.05f : 0.05f;
+        }
+
         private void Freeze()
         {
             if (motor != null) motor.SetOverride(Vector3.zero);
+            if (body != null && !body.isKinematic) body.linearVelocity = Vector3.zero;
+            if (pauseWhileTraveling == null) return;
+            foreach (Behaviour b in pauseWhileTraveling)
+                if (b != null) b.enabled = false;
+        }
+
+        private void Unfreeze()
+        {
+            if (motor != null) motor.ClearOverride();
+            if (pauseWhileTraveling == null) return;
+            foreach (Behaviour b in pauseWhileTraveling)
+                if (b != null) b.enabled = true;
         }
 
         private void Fade(float alpha, float seconds)

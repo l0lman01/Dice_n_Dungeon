@@ -7,7 +7,7 @@ namespace DiceNDungeon.Combat
     /// Hit points for the player or an enemy. Damage is ignored while any
     /// <see cref="IInvulnerabilitySource"/> on the same GameObject says so (e.g. during a roll).
     /// </summary>
-    public class Health : MonoBehaviour, IDamageable
+    public class Health : MonoBehaviour, IDamageable, IHealthSource
     {
         [Tooltip("Hit points at spawn and maximum hit points.")]
         [SerializeField] private float maxHealth = 10f; // maximum HP
