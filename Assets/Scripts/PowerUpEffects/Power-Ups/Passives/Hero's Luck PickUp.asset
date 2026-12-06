@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpPickupData
   pickupName: Hero's Luck
   worldPrefab: {fileID: 4782379449908490352, guid: e3596f168a44a124bbe4ae45045799f9, type: 3}
-  icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
+  icon: {fileID: 3442199878761066585, guid: 57d20512af48c09498eb0aea4b0e2fa9, type: 3}
   effectData: {fileID: 11400000, guid: 09e9bcf316b1c9940b59a14dad7fc02f, type: 2}

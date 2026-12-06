@@ -15,7 +15,7 @@ MonoBehaviour:
   effectID: health_regeneration
   effectName: Health Regeneration
   description: Restores some hp in combat
-  icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
+  icon: {fileID: -9063044017300439947, guid: 184e67d2ec10b47498d71c3cd98bd0ba, type: 3}
   activationMode: 0
   levels:
   - value: 1
