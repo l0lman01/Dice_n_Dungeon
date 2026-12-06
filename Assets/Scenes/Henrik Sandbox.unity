@@ -4679,7 +4679,7 @@ MonoBehaviour:
   diagonalInputThreshold: 0.1
   cameraTransform: {fileID: 1342377172}
   playerStats: {fileID: 0}
-  playerHealth: {fileID: 0}
+  playerHealth: {fileID: 664626360}
 --- !u!54 &664626353
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4737,7 +4737,7 @@ MonoBehaviour:
   inputHandler: {fileID: 664626354}
   rb: {fileID: 664626353}
   diceVisual: {fileID: 1766361448}
-  cameraTransform: {fileID: 485168854}
+  cameraTransform: {fileID: 1342377172}
   playerMovement: {fileID: 664626352}
   playerStats: {fileID: 664626362}
   attackDamage: 100

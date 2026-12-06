@@ -1,5 +1,6 @@
 
 using System.Collections;
+using UnityEditor.Rendering;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -29,12 +30,14 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 facingDirection;
 
     private Timer healthRegenTimer = new();
+    private bool timerIsRunning = false;
+    private float timeRemaining;
 
     public bool IsDodging { get; private set; }
 
     private void Start()
     {
-        healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
+        timeRemaining = playerStats.HealthRegenerationTimer;
     }
 
     private void Awake()
@@ -152,14 +155,19 @@ public class PlayerMovement : MonoBehaviour
         {
             healthRegenTimer.timerIsRunning = false;
         }*/
-        healthRegenTimer.timerIsRunning = true;
-        print($"timer: {healthRegenTimer.timeRemaining}");
-        if (healthRegenTimer.timeRemaining <= 0)
+        //healthRegenTimer.timerIsRunning = true;
+        //print($"timer: {healthRegenTimer.timeRemaining}");
+        if (timeRemaining > 0 && !timerIsRunning)
         {
+            timerIsRunning = true;
             StartCoroutine(RegenTimer(healthRegenTimer.timeRemaining));
-            healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
+            timerIsRunning = false;
         }
-        //yield return new WaitForSeconds(playerStats.HealthRegenerationTimer);
+        else
+        {
+            timeRemaining = playerStats.HealthRegenerationTimer;
+        }
+        //yield return new WaitForSeco  nds(playerStats.HealthRegenerationTimer);
         //print(healthRegenTimer.timeRemaining);
         //if (healthRegenTimer.timeRemaining == 0)
         /*{
@@ -169,6 +177,13 @@ public class PlayerMovement : MonoBehaviour
     public IEnumerator RegenTimer(float wait)
     {
         yield return new WaitForSeconds(wait);
+        timeRemaining = playerStats.HealthRegenerationTimer;
         playerHealth.RestoreHealth(1);
+        timerIsRunning = false;
+        print("Happened");
+    }
+    private void Temp()
+    {
+        timerIsRunning = false;
     }
 }
