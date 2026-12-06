@@ -357,6 +357,7 @@ GameObject:
   - component: {fileID: 1476720916794354138}
   - component: {fileID: -4106492647386831148}
   - component: {fileID: 4485852658379378097}
+  - component: {fileID: -4609368961949122067}
   m_Layer: 7
   m_Name: SpecialEnemy
   m_TagString: Untagged
@@ -579,6 +580,22 @@ MonoBehaviour:
   retreatDuration: 0.45
   recoveryDuration: 1
   rotationSpeed: 720
+--- !u!114 &-4609368961949122067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4963726813668824957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52de7c72b051c5e42a688ae0b5c83871, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDropController
+  characterHealth: {fileID: -6395912436374983597}
+  rewardSpawner: {fileID: 0}
+  dropTable: {fileID: 11400000, guid: a6c7a36dd9557a9468cc21b8b354477b, type: 2}
+  spawnOffset: {x: 0, y: 0.5, z: 0}
 --- !u!1 &5071507751048415698
 GameObject:
   m_ObjectHideFlags: 0

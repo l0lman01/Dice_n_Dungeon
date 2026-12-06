@@ -1,4 +1,6 @@
 
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BossSummonController : MonoBehaviour
@@ -26,13 +28,212 @@ public class BossSummonController : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float rectangleDepth = 12f;
 
+    [Header("Enemy Prefabs")]
+    [SerializeField] private GameObject meleeEnemyPrefab;
+    [SerializeField] private GameObject magicianEnemyPrefab;
+    [SerializeField] private GameObject specialEnemyPrefab;
+
+    [Header("Meteor")]
+    [SerializeField] private BossMeteor meteorPrefab;
+    [SerializeField] private float impactRadius = 3f;
+    [SerializeField] private float impactDamage = 1f;
+
+    [Header("Summoning Settings")]
+    [SerializeField, Min(1)] private int minSummonCount = 1;
+    [SerializeField, Min(1)] private int maxSummonCount = 20;
+    [SerializeField, Min(0f)] private float arrivalWindow = 5f;
+
     private Transform AreaOrigin =>
         spawnAreaOrigin != null ? spawnAreaOrigin : transform;
 
-    /// <summary>
-    /// Returns a random position inside the configured spawn area.
-    /// The position is calculated on the horizontal XZ plane.
-    /// </summary>
+    private readonly HashSet<CharacterHealth> livingSummons = new();
+
+    private readonly Dictionary<CharacterHealth, Action>
+        deathHandlers = new();
+
+    private bool hasSummoned;
+    private bool isSummoning;
+    private bool completionRaised;
+
+    public int LivingSummonCount => livingSummons.Count;
+
+    public event Action OnAllSummonsDefeated;
+
+    // --------------------------------------------------
+    // SUMMONING
+    // --------------------------------------------------
+
+    public void BeginSummoning()
+    {
+        if (hasSummoned)
+            return;
+
+        if (meteorPrefab == null)
+        {
+            Debug.LogError(
+                $"{name}: Meteor prefab is missing."
+            );
+            return;
+        }
+
+        hasSummoned = true;
+        isSummoning = true;
+
+        int summonCount = UnityEngine.Random.Range(
+        minSummonCount,
+        Mathf.Max(minSummonCount, maxSummonCount) + 1
+        );
+
+        Debug.Log(
+            $"{name}: Summoning {summonCount} enemies."
+        );
+
+        for (int i = 0; i < summonCount; i++)
+        {
+            SpawnSummon();
+        }
+
+        isSummoning = false;
+
+        if (livingSummons.Count == 0)
+            CompleteSummoning();
+    }
+
+    private void SpawnSummon()
+    {
+        GameObject enemyPrefab = GetRandomEnemyPrefab();
+
+        if (enemyPrefab == null)
+        {
+            Debug.LogError(
+                $"{name}: One or more enemy prefabs are missing."
+            );
+            return;
+        }
+
+        Vector3 landingPosition = GetRandomSpawnPosition();
+
+        GameObject enemy = Instantiate(
+            enemyPrefab,
+            landingPosition,
+            Quaternion.identity
+        );
+
+        CharacterHealth health =
+            enemy.GetComponent<CharacterHealth>();
+
+        if (health == null)
+        {
+            Debug.LogError(
+                $"{enemy.name}: CharacterHealth is missing."
+            );
+
+            Destroy(enemy);
+            return;
+        }
+
+        Action deathHandler = () =>
+            HandleSummonedEnemyDeath(health);
+
+        livingSummons.Add(health);
+        deathHandlers.Add(health, deathHandler);
+
+        health.OnDeath += deathHandler;
+
+        float launchDelay = UnityEngine.Random.Range(
+            0f,
+            arrivalWindow
+        );
+
+        BossMeteor meteor = Instantiate(
+            meteorPrefab,
+            landingPosition,
+            Quaternion.identity
+        );
+
+        meteor.Initialize(
+            enemy,
+            landingPosition,
+            launchDelay,
+            impactRadius,
+            impactDamage
+        );
+    }
+
+    // --------------------------------------------------
+    // ENEMY SELECTION
+    // --------------------------------------------------
+
+    private GameObject GetRandomEnemyPrefab()
+    {
+        float roll = UnityEngine.Random.value;
+
+        if (roll < 0.50f)
+            return meleeEnemyPrefab;
+
+        if (roll < 0.75f)
+            return magicianEnemyPrefab;
+
+        return specialEnemyPrefab;
+    }
+
+    // --------------------------------------------------
+    // ENEMY DEATH TRACKING
+    // --------------------------------------------------
+
+    private void HandleSummonedEnemyDeath(
+        CharacterHealth health)
+    {
+        if (!livingSummons.Remove(health))
+            return;
+
+        if (deathHandlers.TryGetValue(
+            health,
+            out Action handler))
+        {
+            health.OnDeath -= handler;
+            deathHandlers.Remove(health);
+        }
+
+        Debug.Log(
+            $"{name}: Summoned enemy defeated. " +
+            $"{livingSummons.Count} remaining."
+        );
+
+        if (!isSummoning && livingSummons.Count == 0)
+            CompleteSummoning();
+    }
+
+    private void CompleteSummoning()
+    {
+        if (completionRaised)
+            return;
+
+        completionRaised = true;
+
+        Debug.Log(
+            $"{name}: All summoned enemies defeated."
+        );
+
+        OnAllSummonsDefeated?.Invoke();
+    }
+
+    private void OnDestroy()
+    {
+        foreach (var pair in deathHandlers)
+        {
+            if (pair.Key != null)
+                pair.Key.OnDeath -= pair.Value;
+        }
+
+        deathHandlers.Clear();
+        livingSummons.Clear();
+    }
+
+    // --------------------------------------------------
+    // SPAWN POSITION
+    // --------------------------------------------------
+
     public Vector3 GetRandomSpawnPosition()
     {
         Vector3 localOffset;
@@ -40,33 +241,47 @@ public class BossSummonController : MonoBehaviour
         switch (spawnAreaShape)
         {
             case SpawnAreaShape.Circle:
+
                 Vector2 circlePoint =
-                    Random.insideUnitCircle * circleRadius;
+                    UnityEngine.Random.insideUnitCircle *
+                    circleRadius;
 
                 localOffset = new Vector3(
                     circlePoint.x,
                     0f,
                     circlePoint.y
                 );
+
                 break;
 
             case SpawnAreaShape.Rectangle:
+
                 localOffset = new Vector3(
-                    Random.Range(-rectangleWidth * 0.5f,
-                                 rectangleWidth * 0.5f),
+                    UnityEngine.Random.Range(
+                        -rectangleWidth * 0.5f,
+                        rectangleWidth * 0.5f
+                    ),
                     0f,
-                    Random.Range(-rectangleDepth * 0.5f,
-                                 rectangleDepth * 0.5f)
+                    UnityEngine.Random.Range(
+                        -rectangleDepth * 0.5f,
+                        rectangleDepth * 0.5f
+                    )
                 );
+
                 break;
 
             default:
+
                 localOffset = Vector3.zero;
                 break;
         }
 
         return AreaOrigin.TransformPoint(localOffset);
     }
+
+    // --------------------------------------------------
+    // GIZMOS
+    // --------------------------------------------------
 
     private void OnDrawGizmosSelected()
     {
@@ -86,7 +301,9 @@ public class BossSummonController : MonoBehaviour
         }
     }
 
-    private void DrawCircleGizmo(Transform origin, float radius)
+    private void DrawCircleGizmo(
+        Transform origin,
+        float radius)
     {
         const int segments = 64;
 
@@ -96,7 +313,8 @@ public class BossSummonController : MonoBehaviour
 
         for (int i = 1; i <= segments; i++)
         {
-            float angle = (i / (float)segments) * Mathf.PI * 2f;
+            float angle =
+                (i / (float)segments) * Mathf.PI * 2f;
 
             Vector3 localPoint = new Vector3(
                 Mathf.Cos(angle) * radius,
@@ -104,9 +322,13 @@ public class BossSummonController : MonoBehaviour
                 Mathf.Sin(angle) * radius
             );
 
-            Vector3 currentPoint = origin.TransformPoint(localPoint);
+            Vector3 currentPoint =
+                origin.TransformPoint(localPoint);
 
-            Gizmos.DrawLine(previousPoint, currentPoint);
+            Gizmos.DrawLine(
+                previousPoint,
+                currentPoint
+            );
 
             previousPoint = currentPoint;
         }
@@ -130,7 +352,8 @@ public class BossSummonController : MonoBehaviour
 
         for (int i = 0; i < corners.Length; i++)
         {
-            Vector3 start = origin.TransformPoint(corners[i]);
+            Vector3 start =
+                origin.TransformPoint(corners[i]);
 
             Vector3 end = origin.TransformPoint(
                 corners[(i + 1) % corners.Length]

@@ -1,14 +1,23 @@
 
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 public class BossMovement : MonoBehaviour
 {
+    private enum MovementState
+    {
+        Inactive,
+        PhaseOne,
+        Ascending,
+        Hovering,
+        Descending
+    }
+
     [Header("References")]
     [SerializeField] private Rigidbody rb;
     [SerializeField] private Transform target;
     [SerializeField] private Transform phaseOnePosition;
-    [SerializeField] private Transform arenaCenter;
 
     [Header("Rotation")]
     [SerializeField] private float rotationSpeed = 180f;
@@ -17,16 +26,25 @@ public class BossMovement : MonoBehaviour
     [SerializeField] private float phaseOneMoveSpeed = 3f;
     [SerializeField] private float phaseOneStoppingDistance = 5f;
 
-    [Header("Phase 2 Movement")]
-    [SerializeField] private float orbitRadius = 12f;
-    [SerializeField] private float orbitSpeed = 1.5f;
-    [SerializeField] private float approachSpeed = 4f;
+    [Header("Invocation Movement")]
+    [SerializeField] private float invocationHeight = 8f;
+    [SerializeField] private float ascensionDuration = 1.5f;
+    [SerializeField] private float descentDuration = 1.5f;
 
-    private bool isActive;
-    private bool isInPhaseTwo;
-    private bool isApproachingOrbit;
+    private MovementState currentState = MovementState.Inactive;
 
-    private float orbitAngle;
+    private Vector3 invocationStartPosition;
+    private Vector3 invocationTargetPosition;
+
+    private float movementTimer;
+
+    private bool previousUseGravity;
+
+    public event Action OnAscensionComplete;
+    public event Action OnDescentComplete;
+
+    public bool IsHovering =>
+        currentState == MovementState.Hovering;
 
     private void Awake()
     {
@@ -35,7 +53,8 @@ public class BossMovement : MonoBehaviour
 
         if (target == null)
         {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            GameObject player =
+                GameObject.FindGameObjectWithTag("Player");
 
             if (player != null)
                 target = player.transform;
@@ -44,84 +63,69 @@ public class BossMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!isActive || target == null)
-            return;
-
-        if (isInPhaseTwo)
+        switch (currentState)
         {
-            if (isApproachingOrbit)
-                MoveTowardsOrbit();
-            else
-                MoveAroundArena();
-        }
-        else
-        {
-            MoveTowardsPlayer();
-        }
+            case MovementState.PhaseOne:
+                if (target == null)
+                    return;
 
-        RotateTowardsTarget();
+                MoveTowardsPlayer();
+                RotateTowardsTarget();
+                break;
+
+            case MovementState.Ascending:
+                UpdateVerticalMovement(
+                    invocationStartPosition,
+                    invocationTargetPosition,
+                    ascensionDuration,
+                    MovementState.Hovering
+                );
+                break;
+
+            case MovementState.Hovering:
+                // Maintient le boss en l'air pendant l'invocation.
+                rb.MovePosition(invocationTargetPosition);
+                break;
+
+            case MovementState.Descending:
+                UpdateVerticalMovement(
+                    invocationTargetPosition,
+                    invocationStartPosition,
+                    descentDuration,
+                    MovementState.PhaseOne
+                );
+                break;
+        }
     }
+
+    // --------------------------------------------------
+    // PHASE 1
+    // --------------------------------------------------
 
     public void Activate()
     {
-        isActive = true;
+        currentState = MovementState.PhaseOne;
 
         if (phaseOnePosition != null)
-        {
-            rb.MovePosition(phaseOnePosition.position);
-        }
+            rb.position = phaseOnePosition.position;
     }
 
-    public void EnterPhaseTwo()
+    private void MoveTowardsPlayer()
     {
-        if (!isActive || arenaCenter == null)
-            return;
-
-        isInPhaseTwo = true;
-        isApproachingOrbit = true;
-
-        Vector3 direction = rb.position - arenaCenter.position;
+        Vector3 direction = target.position - rb.position;
         direction.y = 0f;
 
-        if (direction.sqrMagnitude < 0.001f)
-            direction = Vector3.forward;
+        float distance = direction.magnitude;
 
-        orbitAngle = Mathf.Atan2(direction.x, direction.z);
-    }
+        if (distance <= phaseOneStoppingDistance)
+            return;
 
-    private void MoveTowardsOrbit()
-    {
-        Vector3 orbitPosition = GetOrbitPosition();
+        direction.Normalize();
 
-        Vector3 newPosition = Vector3.MoveTowards(
-            rb.position,
-            orbitPosition,
-            approachSpeed * Time.fixedDeltaTime
-        );
+        Vector3 movement =
+            direction * phaseOneMoveSpeed * Time.fixedDeltaTime;
 
-        rb.MovePosition(newPosition);
-
-        if (Vector3.Distance(newPosition, orbitPosition) < 0.1f)
-        {
-            isApproachingOrbit = false;
-        }
-    }
-
-    private void MoveAroundArena()
-    {
-        orbitAngle += orbitSpeed * Time.fixedDeltaTime;
-
-        Vector3 orbitPosition = GetOrbitPosition();
-
-        rb.MovePosition(orbitPosition);
-    }
-
-    private Vector3 GetOrbitPosition()
-    {
-        float x = Mathf.Sin(orbitAngle) * orbitRadius;
-        float z = Mathf.Cos(orbitAngle) * orbitRadius;
-
-        return arenaCenter.position + new Vector3(x, 0f, z);
+        rb.MovePosition(rb.position + movement);
     }
 
     private void RotateTowardsTarget()
@@ -143,25 +147,88 @@ public class BossMovement : MonoBehaviour
         rb.MoveRotation(newRotation);
     }
 
-    private void MoveTowardsPlayer()
+    // --------------------------------------------------
+    // INVOCATION
+    // --------------------------------------------------
+
+    public void BeginInvocation()
     {
-        Vector3 direction = target.position - rb.position;
-        direction.y = 0f;
-
-        float distance = direction.magnitude;
-
-        if (distance <= phaseOneStoppingDistance)
+        if (currentState != MovementState.PhaseOne)
             return;
 
-        direction.Normalize();
+        invocationStartPosition = rb.position;
 
-        Vector3 movement = direction * phaseOneMoveSpeed * Time.fixedDeltaTime;
+        invocationTargetPosition =
+            invocationStartPosition + Vector3.up * invocationHeight;
 
-        rb.MovePosition(rb.position + movement);
+        movementTimer = 0f;
+
+        // Désactive la gravité pendant toute l'invocation.
+        previousUseGravity = rb.useGravity;
+        rb.useGravity = false;
+
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+
+        currentState = MovementState.Ascending;
     }
+
+    public void BeginDescent()
+    {
+        if (currentState != MovementState.Hovering)
+            return;
+
+        movementTimer = 0f;
+        currentState = MovementState.Descending;
+    }
+
+    private void UpdateVerticalMovement(
+        Vector3 startPosition,
+        Vector3 targetPosition,
+        float duration,
+        MovementState nextState)
+    {
+        movementTimer += Time.fixedDeltaTime;
+
+        float progress = duration <= 0f
+            ? 1f
+            : Mathf.Clamp01(movementTimer / duration);
+
+        Vector3 newPosition = Vector3.Lerp(
+            startPosition,
+            targetPosition,
+            progress
+        );
+
+        rb.MovePosition(newPosition);
+
+        if (progress < 1f)
+            return;
+
+        rb.MovePosition(targetPosition);
+
+        currentState = nextState;
+        movementTimer = 0f;
+
+        if (nextState == MovementState.Hovering)
+        {
+            OnAscensionComplete?.Invoke();
+        }
+        else if (nextState == MovementState.PhaseOne)
+        {
+            // Restaure la gravité initiale après la descente.
+            rb.useGravity = previousUseGravity;
+
+            OnDescentComplete?.Invoke();
+        }
+    }
+
+    // --------------------------------------------------
+    // STOP
+    // --------------------------------------------------
 
     public void StopMovement()
     {
-        isActive = false;
+        currentState = MovementState.Inactive;
     }
 }

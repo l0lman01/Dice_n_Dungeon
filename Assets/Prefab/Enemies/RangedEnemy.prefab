@@ -208,6 +208,7 @@ GameObject:
   - component: {fileID: 4217115717946473227}
   - component: {fileID: 5656150178486521826}
   - component: {fileID: 5224077084416203261}
+  - component: {fileID: -6713016159408064425}
   m_Layer: 7
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -350,6 +351,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 8352677809977076440, guid: dc9df90ff6a18e24e976233f46e8f4a5, type: 3}
   groundSpellPrefab: {fileID: 6373259406492281234, guid: e2985f295d4aedb47b5791e69107f65f, type: 3}
   attackRange: 12
+  attackRecoveryDuration: 1
   projectileCooldown: 2
   projectileSpeed: 12
   projectileDamage: 0.5
@@ -374,6 +376,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationController
   animator: {fileID: 2859178798506689138}
+--- !u!114 &-6713016159408064425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7149480229544809209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52de7c72b051c5e42a688ae0b5c83871, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDropController
+  characterHealth: {fileID: -9057240324885507731}
+  rewardSpawner: {fileID: 0}
+  dropTable: {fileID: 11400000, guid: a6c7a36dd9557a9468cc21b8b354477b, type: 2}
+  spawnOffset: {x: 0, y: 0.5, z: 0}
 --- !u!1 &8929864578475485834
 GameObject:
   m_ObjectHideFlags: 0

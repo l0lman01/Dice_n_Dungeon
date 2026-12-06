@@ -26,6 +26,14 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
     private float currentHealth;
     private float currentShield;
     private bool isDead;
+    private bool isInvulnerable;
+
+    public bool IsInvulnerable => isInvulnerable;
+
+    public void SetInvulnerable(bool value)
+    {
+        isInvulnerable = value;
+    }
 
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
@@ -65,7 +73,7 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
 
     public void TakeDamage(float damage)
     {
-        if (isDead || damage <= 0f)
+        if (isDead || isInvulnerable || damage <= 0f)
             return;
 
         // HERO'S LUCK
