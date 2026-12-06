@@ -119,6 +119,67 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &317720271
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2543968079229468090, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 74fc92d5e93c2f34aa36c1bd306b497f, type: 2}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -22
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3676856639483823829, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4056899996367723631, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
+      propertyPath: m_Name
+      value: SkyMesh
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9b4ea91f7781af0429d506a8f0de9d5a, type: 3}
 --- !u!1 &2062714968
 GameObject:
   m_ObjectHideFlags: 0
@@ -441,3 +502,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 2062714970}
   - {fileID: 2109173400}
+  - {fileID: 317720271}

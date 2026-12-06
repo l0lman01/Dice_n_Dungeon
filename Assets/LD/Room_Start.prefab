@@ -1280,6 +1280,38 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1607895796401366671
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7248504107897959550}
+  m_Layer: 0
+  m_Name: Ground
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7248504107897959550
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1607895796401366671}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 20, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2550178106635450029}
+  m_Father: {fileID: 332343565963725972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2138978947506166274
 GameObject:
   m_ObjectHideFlags: 0
@@ -1761,12 +1793,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2538067594906977420}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.5, z: 0}
   m_LocalScale: {x: 30, y: 1, z: 30}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 332343565963725972}
+  m_Father: {fileID: 7248504107897959550}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1482202605681219920
 MeshFilter:
@@ -1891,7 +1923,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrbitCameraController
   target: {fileID: 6358261327288505876}
+  bossTarget: {fileID: 0}
   targetOffset: {x: 0, y: 1, z: 0}
+  bossFocusWeight: 0.5
+  focusSmoothSpeed: 5
+  rotationSmoothSpeed: 4
+  lockInputDuringBossFocus: 1
   sensitivity: 0.15
   minPitch: -20
   maxPitch: 0
@@ -3206,7 +3243,7 @@ Transform:
   - {fileID: 6358261327288505876}
   - {fileID: 1338367875982001414}
   - {fileID: 5537026708413027775}
-  - {fileID: 2550178106635450029}
+  - {fileID: 7248504107897959550}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4651589598617171744
@@ -4569,6 +4606,7 @@ MonoBehaviour:
   diagonalInputThreshold: 0.1
   cameraTransform: {fileID: 4405711008008529370}
   playerStats: {fileID: 0}
+  animationController: {fileID: 0}
 --- !u!114 &5290049670220687624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4598,10 +4636,12 @@ MonoBehaviour:
   dodgeAction: {fileID: 4010691533969396473, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   inputHandler: {fileID: 5290049670220687624}
   rb: {fileID: 7653548348619313931}
+  playerCollider: {fileID: 0}
   diceVisual: {fileID: 5267557257034836156}
   cameraTransform: {fileID: 5537026708413027775}
   playerMovement: {fileID: 720397293721582745}
   playerStats: {fileID: 0}
+  animationController: {fileID: 0}
   attackDamage: 1
   attackRange: 1.2
   attackRadius: 1
@@ -4615,6 +4655,11 @@ MonoBehaviour:
   dodgeDistance: 3
   dodgeDuration: 0.3
   dodgeRotationAngle: 90
+  dodgeObstacleLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  collisionSkinWidth: 0.05
+  attack2Window: 0.7
 --- !u!114 &4145690639526918395
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4711,6 +4756,7 @@ MonoBehaviour:
   debugAutoRestore: 0
   destroyOnDeath: 0
   destroyDelay: 1
+  playerStats: {fileID: 0}
 --- !u!114 &1295216598634917850
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4726,6 +4772,7 @@ MonoBehaviour:
   diceEquipment: {fileID: 4145690639526918395}
   faceDetector: {fileID: 5260989629656344604}
   playerStats: {fileID: 7338896978147018191}
+  characterHealth: {fileID: 0}
 --- !u!114 &7338896978147018191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4740,6 +4787,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   baseMoveSpeed: 5
   baseAttackDamage: 1
+  baseAttackSpeed: 1.5
+  baseHealthRegenerationTimer: 30
+  baseResurectionChance: 0
+  baseBlockChance: 0
 --- !u!114 &8990633743042128316
 MonoBehaviour:
   m_ObjectHideFlags: 0
