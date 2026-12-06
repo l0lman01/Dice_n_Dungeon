@@ -18,6 +18,6 @@ MonoBehaviour:
   icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
   activationMode: 0
   levels:
-  - value: 0.5
-  - value: 1
+  - value: 1.5
   - value: 2
+  - value: 3

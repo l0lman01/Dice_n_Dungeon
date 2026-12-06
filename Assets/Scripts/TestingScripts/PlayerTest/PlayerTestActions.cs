@@ -25,7 +25,7 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private float attackRange = 1.2f;
     [SerializeField] private float attackRadius = 0.6f;
     [SerializeField] private float attackHeight = 0.5f;
-    [SerializeField] private float attackCooldown = 0.5f;
+    [SerializeField] private float attackCooldown = 1f;
     [SerializeField] private LayerMask enemyLayers;
 
     [Header("Attack Hitbox Visualization")]
@@ -151,8 +151,7 @@ public class PlayerActions : MonoBehaviour
     private IEnumerator AttackCooldown()
     {
         canAttack = false;
-
-        yield return new WaitForSeconds(attackCooldown);
+        yield return new WaitForSeconds(playerStats.AttackSpeed);
 
         canAttack = true;
     }

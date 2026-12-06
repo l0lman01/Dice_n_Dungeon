@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -32,7 +33,7 @@ public class PlayerMovement : MonoBehaviour
     public bool IsDodging { get; private set; }
 
     private void Start()
-    {   
+    {
         healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
     }
 
@@ -141,21 +142,33 @@ public class PlayerMovement : MonoBehaviour
 
     private void ApplyRegeneration()
     {
-        // Regeneration Effect
+        //Regeneration Effect
         //if (playerStats.IsInCombat)
-        if(false)
-        {
-            healthRegenTimer.timerIsRunning = true;
-        }
-        else
+        //if(true)
+        //{
+        //
+        //}
+        /*else
         {
             healthRegenTimer.timerIsRunning = false;
-        }
-        
-        if (healthRegenTimer.timeRemaining == 0)
+        }*/
+        healthRegenTimer.timerIsRunning = true;
+        print($"timer: {healthRegenTimer.timeRemaining}");
+        if (healthRegenTimer.timeRemaining <= 0)
         {
-            playerHealth.RestoreHealth(1);
+            StartCoroutine(RegenTimer(healthRegenTimer.timeRemaining));
             healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
         }
+        //yield return new WaitForSeconds(playerStats.HealthRegenerationTimer);
+        //print(healthRegenTimer.timeRemaining);
+        //if (healthRegenTimer.timeRemaining == 0)
+        /*{
+            healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
+        }*/
+    }
+    public IEnumerator RegenTimer(float wait)
+    {
+        yield return new WaitForSeconds(wait);
+        playerHealth.RestoreHealth(1);
     }
 }

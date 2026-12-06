@@ -78,8 +78,14 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
         float blockChance = UnityEngine.Random.Range(0,100);
 
         // Les boucliers absorbent les dégâts en premier.
-        if (currentShield > 0f && blockChance < playerStats.BlockChance)
+        if (currentShield > 0f)
         {
+            //Hero's Luck
+            print($"TEST: {blockChance} < {playerStats.BlockChance}");
+            if(blockChance < playerStats.BlockChance)
+            {
+                print("BLOCKED");
+            }
             float absorbedDamage = Mathf.Min(
                 currentShield,
                 remainingDamage
@@ -137,7 +143,8 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
         }
 
         //Heroism Check
-        float chance = UnityEngine.Random.Range(0, 100);
+        /*float chance = UnityEngine.Random.Range(0, 100);
+        print($"{playerStats.Resurection} > {chance} ");
         if(playerStats.Resurection > chance)
         {
             // Restaure uniquement les PV.
@@ -151,7 +158,7 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
             Debug.Log($"{name}: Health restored by Heroism.");
 
             return;
-        }
+        }*/
 
         isDead = true;
 

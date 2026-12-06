@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [CreateAssetMenu(
     fileName = "Attack Speed Up", 
@@ -16,7 +17,7 @@ public class AttackSpeedUp : PassiveEffectData
         if (levelData == null)
             return;
 
-        float multiplier = 1f + levelData.Value;
+        float multiplier = levelData.Value;
 
         context.PlayerStats.AddAttackSpeedMultiplier(
             this,

@@ -6,7 +6,7 @@ public class PlayerStats : MonoBehaviour
     [Header("Base Stats")]
     [SerializeField] private float baseMoveSpeed = 5f;
     [SerializeField] private float baseAttackDamage = 1f;
-    [SerializeField] private float baseAttackSpeed = 1f;
+    [SerializeField] private float baseAttackSpeed = 1.5f;
     [SerializeField] private int baseHealthRegenerationTimer = 30;
     [SerializeField] private float baseResurectionChance = 0f;
     [SerializeField] private float baseBlockChance = 0f;
@@ -36,8 +36,8 @@ public class PlayerStats : MonoBehaviour
     );
 
     public float AttackSpeed => CalculateModifiedStat(
-        baseAttackDamage,
-        damageModifiers
+        baseAttackSpeed,
+        attackSpeedModifiers
     );
     public float HealthRegenerationTimer => CalculateModifiedStat(
         baseHealthRegenerationTimer,
@@ -67,14 +67,14 @@ public class PlayerStats : MonoBehaviour
     }
 
     // --------------------------------------------------
-    // COMBAT STATUS
+    // REGENERATION
     // --------------------------------------------------
     public void AddHealthRegenTimer(Object source, int time)
     {
         if (source == null)
             return;
 
-        healthRegenerationTimerModifiers[source] = Mathf.Max(0f, -time);
+        healthRegenerationTimerModifiers[source] = Mathf.Max(0f, time);
     }
 
     public void RemoveHealthRegenTimer(Object source)
