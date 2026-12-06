@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpPickupData
   pickupName: Attack Speed Up
   worldPrefab: {fileID: 4782379449908490352, guid: e3596f168a44a124bbe4ae45045799f9, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
   effectData: {fileID: 11400000, guid: 24495f6915a508340b63f0679d18745c, type: 2}

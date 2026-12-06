@@ -18,7 +18,7 @@ MonoBehaviour:
     minQuantity: 0
     maxQuantity: 1
   - pickupData: {fileID: 11400000, guid: 1b8f567bef21335418d6f73f6aa26b69, type: 2}
-    dropChance: 14
+    dropChance: 50
     minQuantity: 0
     maxQuantity: 1
   - pickupData: {fileID: 11400000, guid: be98ed3bf1b0bd142ae11a2f43cd1425, type: 2}
@@ -39,5 +39,9 @@ MonoBehaviour:
     maxQuantity: 1
   - pickupData: {fileID: 11400000, guid: 8cde048d38e95284c8e3bec1f8e23259, type: 2}
     dropChance: 15
+    minQuantity: 0
+    maxQuantity: 1
+  - pickupData: {fileID: 11400000, guid: 34df4a6e531e2cc4abbeb68869daea18, type: 2}
+    dropChance: 75
     minQuantity: 0
     maxQuantity: 1
