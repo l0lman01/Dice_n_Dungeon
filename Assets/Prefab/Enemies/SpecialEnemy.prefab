@@ -496,7 +496,7 @@ MonoBehaviour:
   visualRoot: {fileID: 3956052355406175006}
   leftWingPivot: {fileID: 4785158610756143757}
   rightWingPivot: {fileID: 4508183114842649530}
-  leftWingAxis: {x: 0, y: 0, z: -1}
+  leftWingAxis: {x: 0, y: 0, z: 1}
   rightWingAxis: {x: 0, y: 0, z: -1}
   normalFlapFrequency: 4
   normalFlapAmplitude: 15
@@ -557,7 +557,7 @@ MonoBehaviour:
   visuals: {fileID: 8593989384315018964}
   roamingDistance: 4
   minRoamingDistance: 2
-  roamingSpeed: 4
+  roamingSpeed: 20
   roamingDurationMin: 1.5
   roamingDurationMax: 3
   hoverDurationMin: 0.4
@@ -570,10 +570,11 @@ MonoBehaviour:
   roamingPointReachDistance: 0.2
   movementDurationMin: 0.2
   movementDurationMax: 0.35
-  preparationDuration: 0.35
-  dashSpeed: 12
+  preparationDuration: 1
+  dashEngagementRange: 3
+  dashSpeed: 20
   dashDuration: 0.4
-  dashDamage: 1
+  dashDamage: 0.5
   retreatSpeed: 9
   retreatDuration: 0.45
   recoveryDuration: 1

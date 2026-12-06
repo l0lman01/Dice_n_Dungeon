@@ -474,6 +474,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ennemy_Anim_Idle
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 559764f761f0ac942a0db41bbfb5b77e, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 2f322a2a8fe2330419cf1371aa779819, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

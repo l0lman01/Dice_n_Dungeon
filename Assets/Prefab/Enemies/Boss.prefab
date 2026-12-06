@@ -1660,11 +1660,12 @@ GameObject:
   m_Component:
   - component: {fileID: 5448584366053405582}
   - component: {fileID: 9221948872688917182}
-  - component: {fileID: 696301714568074525}
+  - component: {fileID: 6424915181186814907}
   - component: {fileID: 2185993811655768377}
   - component: {fileID: 6211816016451423697}
   - component: {fileID: 8538840406493349063}
   - component: {fileID: 2907235800383994308}
+  - component: {fileID: 2163537651432057297}
   m_Layer: 7
   m_Name: Boss
   m_TagString: Untagged
@@ -1716,8 +1717,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 1
---- !u!135 &696301714568074525
-SphereCollider:
+--- !u!65 &6424915181186814907
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1735,8 +1736,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.75
-  m_Center: {x: 0, y: 0.25, z: 0}
+  m_Size: {x: 3, y: 3, z: 3}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &2185993811655768377
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1756,6 +1757,7 @@ MonoBehaviour:
   debugAutoRestore: 0
   destroyOnDeath: 1
   destroyDelay: 0.3
+  playerStats: {fileID: 0}
 --- !u!114 &6211816016451423697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1818,6 +1820,23 @@ MonoBehaviour:
   delayBetweenAttacks: 1.5
   delayBetweenDoubleSlams: 0.5
   handSweepWeight: 15
+--- !u!114 &2163537651432057297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500055002488215660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0049dea1436feae43a91c0dde4704354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSummonController
+  spawnAreaOrigin: {fileID: 0}
+  spawnAreaShape: 0
+  circleRadius: 10
+  rectangleWidth: 20
+  rectangleDepth: 12
 --- !u!1 &1517266248229146569
 GameObject:
   m_ObjectHideFlags: 0

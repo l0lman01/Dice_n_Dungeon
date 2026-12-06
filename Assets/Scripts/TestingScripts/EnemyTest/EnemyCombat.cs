@@ -1,6 +1,7 @@
 
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class EnemyCombat : MonoBehaviour
 {
     [Header("Attack")]
@@ -22,9 +23,19 @@ public class EnemyCombat : MonoBehaviour
         return difference.magnitude <= attackRange;
     }
 
+    // Attaque classique : utilise les dégâts définis dans l'Inspector.
     public void TryAttack(Transform target)
     {
+        TryAttack(target, attackDamage);
+    }
+
+    // Attaque avec une valeur de dégâts personnalisée.
+    public void TryAttack(Transform target, float damage)
+    {
         if (!IsTargetInRange(target))
+            return;
+
+        if (damage <= 0f)
             return;
 
         CharacterHealth targetHealth =
@@ -38,8 +49,8 @@ public class EnemyCombat : MonoBehaviour
             return;
         }
 
-        targetHealth.TakeDamage(attackDamage);
+        targetHealth.TakeDamage(damage);
 
-        Debug.Log($"{name} deals {attackDamage} damage to {target.name}!");
+        Debug.Log($"{name} deals {damage} damage to {target.name}!");
     }
 }
