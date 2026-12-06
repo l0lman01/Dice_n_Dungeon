@@ -246,98 +246,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &2091564834
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2091564837}
-  - component: {fileID: 2091564836}
-  - component: {fileID: 2091564835}
-  m_Layer: 0
-  m_Name: Main Camera
-  m_TagString: MainCamera
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!81 &2091564835
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2091564834}
-  m_Enabled: 1
---- !u!20 &2091564836
-Camera:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2091564834}
-  m_Enabled: 1
-  serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
-  m_FOVAxisMode: 0
-  m_Iso: 200
-  m_ShutterSpeed: 0.005
-  m_Aperture: 16
-  m_FocusDistance: 10
-  m_FocalLength: 50
-  m_BladeCount: 5
-  m_Curvature: {x: 2, y: 11}
-  m_BarrelClipping: 0.25
-  m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
-  m_LensShift: {x: 0, y: 0}
-  m_NormalizedViewPortRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
-  orthographic: 0
-  orthographic size: 5
-  m_Depth: -1
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
-  m_TargetEye: 3
-  m_HDR: 1
-  m_AllowMSAA: 1
-  m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
-  m_StereoConvergence: 10
-  m_StereoSeparation: 0.022
---- !u!4 &2091564837
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2091564834}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2109173400
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -392,7 +300,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: length
-      value: 11
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: mapEnd
@@ -412,32 +320,92 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: keyModuleAmount
-      value: 5
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: KeyModules.Array.size
-      value: 3
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: mapModules.Array.size
-      value: 1
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: 'KeyModules.Array.data[0]'
       value: 
-      objectReference: {fileID: 8529586711476602458, guid: a218e484f505ce34b9b7d3b754c9e2f2, type: 3}
+      objectReference: {fileID: 8529586711476602458, guid: 1c046f9a7db74af4e9b01f3ee76ebf9b, type: 3}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: 'KeyModules.Array.data[1]'
       value: 
-      objectReference: {fileID: 8529586711476602458, guid: a218e484f505ce34b9b7d3b754c9e2f2, type: 3}
+      objectReference: {fileID: 8529586711476602458, guid: 804a3b7303fab914fae6af08e78edd0e, type: 3}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: 'KeyModules.Array.data[2]'
       value: 
-      objectReference: {fileID: 8529586711476602458, guid: a218e484f505ce34b9b7d3b754c9e2f2, type: 3}
+      objectReference: {fileID: 8529586711476602458, guid: fa6ac46547e9bc54d815e10a3fe8ba22, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'KeyModules.Array.data[3]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 2c42b77ea674b9e4386aa2595621ebaf, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'KeyModules.Array.data[4]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 656212fbf5212aa47a1b719537fdf0bb, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'KeyModules.Array.data[5]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 8a007d5201d8bf04ea02633f1c73fd7b, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'KeyModules.Array.data[6]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: fa6ac46547e9bc54d815e10a3fe8ba22, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'KeyModules.Array.data[7]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 804a3b7303fab914fae6af08e78edd0e, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'KeyModules.Array.data[8]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 143f19006ae198241b31915b5e2e3513, type: 3}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: 'mapModules.Array.data[0]'
       value: 
-      objectReference: {fileID: 2591936916958271282, guid: 4ae67f28d23d48a4d8cdd768a34b6c39, type: 3}
+      objectReference: {fileID: 8529586711476602458, guid: 8a007d5201d8bf04ea02633f1c73fd7b, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: fa6ac46547e9bc54d815e10a3fe8ba22, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 359b79d0d5f022d4e8442c9efa913c75, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[3]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[4]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 143f19006ae198241b31915b5e2e3513, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[5]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: b587651276f4c53478770395ce539717, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[6]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 062b7b07cc5ef3b46b7e46e0253ef9c2, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[7]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 07832199ac64fe54d9891eb5fd43c302, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[8]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 2c42b77ea674b9e4386aa2595621ebaf, type: 3}
+    - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: 'mapModules.Array.data[9]'
+      value: 
+      objectReference: {fileID: 8529586711476602458, guid: 656212fbf5212aa47a1b719537fdf0bb, type: 3}
     - target: {fileID: 7131609521781241894, guid: f53143c827370e14fb62a668aa95483d, type: 3}
       propertyPath: mapBackgroundModules.Array.size
       value: 1
@@ -450,6 +418,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MapMaker
       objectReference: {fileID: 0}
+    - target: {fileID: 8385279785088649659, guid: f53143c827370e14fb62a668aa95483d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -459,6 +431,5 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 2091564837}
   - {fileID: 2062714970}
   - {fileID: 2109173400}
