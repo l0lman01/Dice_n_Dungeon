@@ -108,8 +108,8 @@ public class DiceFaceHighlight : MonoBehaviour
 
         int faceIndex = activeFace - 1;
 
-        if (faceRenderers[faceIndex] == null)
-            return;
+        /*if (faceRenderers[faceIndex] == null)
+            return;*/
 
         foreach (Renderer sphereRenderer in faceRenderers[faceIndex])
         {

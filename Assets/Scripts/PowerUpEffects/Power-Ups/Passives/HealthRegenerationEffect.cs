@@ -1,5 +1,4 @@
 
-using System.Collections;
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -10,33 +9,50 @@ public class RegenerationEffect : PassiveEffectData
 {
     public override void Apply(EffectContext context, int level)
     {
-        if (context == null || context.PlayerStats == null)
+        if (context == null ||
+            context.CharacterHealth == null ||
+            context.EquippedEffect == null ||
+            context.Owner == null)
+        {
+            Debug.LogError("RegenerationEffect: Invalid EffectContext.");
             return;
+        }
 
         EffectLevelData levelData = GetLevelData(level);
 
         if (levelData == null)
             return;
 
-        int time = (int)levelData.Value;
+        float interval = levelData.Value;
 
-        context.PlayerStats.AddHealthRegenTimer(
-            this,
-            time
+        RegenerationRuntime runtime =
+            context.Owner.AddComponent<RegenerationRuntime>();
+
+        runtime.Initialize(
+            context.CharacterHealth,
+            context.EquippedEffect,
+            interval
         );
 
         Debug.Log(
             $"Regeneration activated: Level {level}, " +
-            $"Regeneration amount: +1 per {time}s"
+            $"0.5 HP every {interval} seconds."
         );
     }
 
     public override void Remove(EffectContext context)
     {
-        if (context == null || context.PlayerStats == null)
+        if (context == null || context.Owner == null)
             return;
 
-        context.PlayerStats.RemoveHealthRegenTimer(this);
+        RegenerationRuntime runtime =
+            context.Owner.GetComponent<RegenerationRuntime>();
+
+        if (runtime == null)
+            return;
+
+        runtime.Deactivate();
+        Destroy(runtime);
 
         Debug.Log("Health Regeneration deactivated.");
     }

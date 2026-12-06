@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,45 +15,55 @@ public class PlayerStats : MonoBehaviour
     private readonly Dictionary<Object, float> speedModifiers = new();
     private readonly Dictionary<Object, float> damageModifiers = new();
     private readonly Dictionary<Object, float> attackSpeedModifiers = new();
-    private readonly Dictionary<Object, float> healthRegenerationTimerModifiers = new();
+
+    // Les délais sont des valeurs absolues, pas des multiplicateurs.
+    private readonly Dictionary<Object, float> healthRegenerationTimers = new();
+
     private readonly Dictionary<Object, float> resurectionChanceModifiers = new();
     private readonly Dictionary<Object, float> blockChanceModifiers = new();
 
     public float BaseMoveSpeed => baseMoveSpeed;
     public float BaseAttackDamage => baseAttackDamage;
     public float BaseAttackSpeed => baseAttackSpeed;
-    public int BaseHealthRegenerationTimerModifiers => baseHealthRegenerationTimer;
-    public float BaseResurectionChanceModifiers => baseResurectionChance;
-    public float BaseBlockChanceModifiers => baseBlockChance;
 
-    public float MoveSpeed => CalculateModifiedStat(
-        baseMoveSpeed,
-        speedModifiers
-    );
+    public int BaseHealthRegenerationTimerModifiers =>
+        baseHealthRegenerationTimer;
 
-    public float AttackDamage => CalculateModifiedStat(
-        baseAttackDamage,
-        damageModifiers
-    );
+    public float BaseResurectionChanceModifiers =>
+        baseResurectionChance;
 
-    public float AttackSpeed => CalculateModifiedStat(
-        baseAttackSpeed,
-        attackSpeedModifiers
-    );
-    public float HealthRegenerationTimer => CalculateModifiedStat(
-        baseHealthRegenerationTimer,
-        healthRegenerationTimerModifiers
-    );
+    public float BaseBlockChanceModifiers =>
+        baseBlockChance;
 
-    public float Resurection => CalculateModifiedStat(
-        baseResurectionChance,
-        resurectionChanceModifiers
-    );
+    public float MoveSpeed =>
+        CalculateModifiedStat(baseMoveSpeed, speedModifiers);
 
-    public float BlockChance => CalculateModifiedStat(
-        baseBlockChance,
-        blockChanceModifiers
-    );
+    public float AttackDamage =>
+        CalculateModifiedStat(baseAttackDamage, damageModifiers);
+
+    // Nombre d'attaques par seconde.
+    public float AttackSpeed =>
+        CalculateModifiedStat(baseAttackSpeed, attackSpeedModifiers);
+
+    // Délai en secondes.
+    public float HealthRegenerationTimer
+    {
+        get
+        {
+            float timer = baseHealthRegenerationTimer;
+
+            foreach (float modifiedTimer in healthRegenerationTimers.Values)
+                timer = Mathf.Min(timer, modifiedTimer);
+
+            return Mathf.Max(0f, timer);
+        }
+    }
+
+    public float Resurection =>
+        CalculateModifiedStat(baseResurectionChance, resurectionChanceModifiers);
+
+    public float BlockChance =>
+        CalculateModifiedStat(baseBlockChance, blockChanceModifiers);
 
     private float CalculateModifiedStat(
         float baseValue,
@@ -69,12 +80,13 @@ public class PlayerStats : MonoBehaviour
     // --------------------------------------------------
     // REGENERATION
     // --------------------------------------------------
+
     public void AddHealthRegenTimer(Object source, int time)
     {
         if (source == null)
             return;
 
-        healthRegenerationTimerModifiers[source] = Mathf.Max(0f, time);
+        healthRegenerationTimers[source] = Mathf.Max(0f, time);
     }
 
     public void RemoveHealthRegenTimer(Object source)
@@ -82,16 +94,17 @@ public class PlayerStats : MonoBehaviour
         if (source == null)
             return;
 
-        healthRegenerationTimerModifiers.Remove(source);
+        healthRegenerationTimers.Remove(source);
     }
 
     public void SetBaseHealthRegenTimer(float value)
     {
-        baseHealthRegenerationTimer = (int)Mathf.Max(0f, (float)value);
+        baseHealthRegenerationTimer =
+            Mathf.Max(0, Mathf.RoundToInt(value));
     }
 
     // --------------------------------------------------
-    // SPEED
+    // MOVEMENT SPEED
     // --------------------------------------------------
 
     public void AddSpeedMultiplier(Object source, float multiplier)
@@ -166,7 +179,7 @@ public class PlayerStats : MonoBehaviour
     }
 
     // --------------------------------------------------
-    // HEROISM (AUTO RESURECTION)
+    // HEROISM
     // --------------------------------------------------
 
     public void AddHeroismModifier(Object source, float multiplier)
@@ -187,11 +200,11 @@ public class PlayerStats : MonoBehaviour
 
     public void SetHeroismChance(float value)
     {
-        baseResurectionChance = Mathf.Max(0f, value);
+        baseResurectionChance = Mathf.Clamp(value, 0f, 100f);
     }
 
     // --------------------------------------------------
-    // HERO'S LUCK (BLOCK CHANCE)
+    // HERO'S LUCK
     // --------------------------------------------------
 
     public void AddHerosLuckModifier(Object source, float multiplier)
@@ -212,6 +225,6 @@ public class PlayerStats : MonoBehaviour
 
     public void SetHerosLuckChance(float value)
     {
-        baseBlockChance = Mathf.Max(0f, value);
+        baseBlockChance = Mathf.Clamp(value, 0f, 100f);
     }
 }

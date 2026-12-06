@@ -4,9 +4,17 @@ using UnityEngine;
 [System.Serializable]
 public class EquippedEffect
 {
+    // --------------------------------------------------
+    // GENERAL DATA
+    // --------------------------------------------------
+
     public EffectData Data { get; private set; }
 
     public int Level { get; private set; }
+
+    // --------------------------------------------------
+    // ACTIVE EFFECT CHARGES
+    // --------------------------------------------------
 
     public int CurrentCharges { get; private set; }
 
@@ -20,6 +28,26 @@ public class EquippedEffect
     public float CooldownRemaining =>
         Mathf.Max(0f, CooldownEndTime - Time.time);
 
+    // --------------------------------------------------
+    // REGENERATION
+    // --------------------------------------------------
+
+    private float healingAmountUsed;
+
+    public float MaxHealingAmount => Level * 1f;
+
+    public float HealingAmountUsed => healingAmountUsed;
+
+    public float HealingAmountRemaining =>
+        Mathf.Max(0f, MaxHealingAmount - healingAmountUsed);
+
+    public bool IsHealingDepleted =>
+        HealingAmountRemaining <= 0.001f;
+
+    // --------------------------------------------------
+    // CONSTRUCTOR
+    // --------------------------------------------------
+
     public EquippedEffect(EffectData data)
     {
         Data = data;
@@ -28,6 +56,10 @@ public class EquippedEffect
         if (data is ActiveEffectData activeData)
             CurrentCharges = activeData.MaxCharges;
     }
+
+    // --------------------------------------------------
+    // UPGRADE
+    // --------------------------------------------------
 
     public bool Upgrade()
     {
@@ -38,8 +70,35 @@ public class EquippedEffect
             return false;
 
         Level++;
+
         return true;
     }
+
+    // --------------------------------------------------
+    // HEALING RESOURCE
+    // --------------------------------------------------
+
+    public bool ConsumeHealing(float amount)
+    {
+        if (amount <= 0f || IsHealingDepleted)
+            return false;
+
+        if (amount > HealingAmountRemaining + 0.001f)
+            return false;
+
+        healingAmountUsed += amount;
+
+        healingAmountUsed = Mathf.Min(
+            healingAmountUsed,
+            MaxHealingAmount
+        );
+
+        return true;
+    }
+
+    // --------------------------------------------------
+    // ACTIVE EFFECT CHARGES
+    // --------------------------------------------------
 
     public bool ConsumeCharge()
     {

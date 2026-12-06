@@ -49,6 +49,8 @@ public class DiceEquipment : MonoBehaviour
                     Debug.Log(
                         $"{newEffect.EffectName} upgraded to level {existing.Level}."
                     );
+
+                    OnEquipmentChanged?.Invoke(i, existing.Data);
                 }
                 else
                 {
@@ -112,6 +114,37 @@ public class DiceEquipment : MonoBehaviour
         );
 
         return selectedSlot;
+    }
+
+    // --------------------------------------------------
+    // REMOVE EFFECT
+    // --------------------------------------------------
+
+    public bool RemoveEffect(EquippedEffect effectToRemove)
+    {
+        if (effectToRemove == null)
+            return false;
+
+        for (int i = 0; i < FaceCount; i++)
+        {
+            if (equippedEffects[i] != effectToRemove)
+                continue;
+
+            EffectData removedData = equippedEffects[i].Data;
+
+            equippedEffects[i] = null;
+
+            OnEquipmentChanged?.Invoke(i, removedData);
+
+            Debug.Log(
+                $"Effect removed: {removedData.EffectName} " +
+                $"from face {i + 1}."
+            );
+
+            return true;
+        }
+
+        return false;
     }
 
     // --------------------------------------------------

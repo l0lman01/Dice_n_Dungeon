@@ -47,20 +47,14 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
 
     private void Awake()
     {
+        if (playerStats == null)
+            playerStats = GetComponent<PlayerStats>();
+
         maxHealth = Mathf.Max(0.5f, maxHealth);
         maxShield = Mathf.Max(0f, maxShield);
 
-        currentHealth = Mathf.Clamp(
-            startingHealth,
-            0f,
-            maxHealth
-        );
-
-        currentShield = Mathf.Clamp(
-            startingShield,
-            0f,
-            maxShield
-        );
+        currentHealth = Mathf.Clamp(startingHealth, 0f, maxHealth);
+        currentShield = Mathf.Clamp(startingShield, 0f, maxShield);
 
         NotifyChanges();
     }
@@ -74,18 +68,24 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
         if (isDead || damage <= 0f)
             return;
 
-        float remainingDamage = damage;
-        float blockChance = UnityEngine.Random.Range(0,100);
+        // HERO'S LUCK
+        float blockChance = playerStats != null
+            ? Mathf.Clamp(playerStats.BlockChance, 0f, 100f)
+            : 0f;
 
-        // Les boucliers absorbent les dégâts en premier.
+        float randomChance = UnityEngine.Random.Range(0f, 100f);
+
+        if (randomChance < blockChance)
+        {
+            Debug.Log($"{name} blocked the incoming damage!");
+            return;
+        }
+
+        float remainingDamage = damage;
+
+        // Le bouclier absorbe les dégâts en premier.
         if (currentShield > 0f)
         {
-            //Hero's Luck
-            print($"TEST: {blockChance} < {playerStats.BlockChance}");
-            if(blockChance < playerStats.BlockChance)
-            {
-                print("BLOCKED");
-            }
             float absorbedDamage = Mathf.Min(
                 currentShield,
                 remainingDamage
@@ -96,10 +96,7 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
 
             currentShield = Mathf.Max(0f, currentShield);
 
-            OnShieldChanged?.Invoke(
-                currentShield,
-                maxShield
-            );
+            OnShieldChanged?.Invoke(currentShield, maxShield);
         }
 
         // Les dégâts restants touchent les PV.
@@ -108,17 +105,11 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
             currentHealth -= remainingDamage;
             currentHealth = Mathf.Max(0f, currentHealth);
 
-            OnHealthChanged?.Invoke(
-                currentHealth,
-                maxHealth
-            );
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
         }
 
-        // Vérification de la mort.
         if (currentHealth <= 0f)
-        {
             HandleDeath();
-        }
     }
 
     // --------------------------------------------------
@@ -129,36 +120,12 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
     {
         if (debugAutoRestore)
         {
-            // Restaure uniquement les PV.
             currentHealth = maxHealth;
-
-            OnHealthChanged?.Invoke(
-                currentHealth,
-                maxHealth
-            );
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
             Debug.Log($"{name}: Health restored by Debug Mode.");
-
             return;
         }
-
-        //Heroism Check
-        /*float chance = UnityEngine.Random.Range(0, 100);
-        print($"{playerStats.Resurection} > {chance} ");
-        if(playerStats.Resurection > chance)
-        {
-            // Restaure uniquement les PV.
-            currentHealth = 1.5f;
-
-            OnHealthChanged?.Invoke(
-                currentHealth,
-                maxHealth
-            );
-
-            Debug.Log($"{name}: Health restored by Heroism.");
-
-            return;
-        }*/
 
         isDead = true;
 
@@ -167,9 +134,7 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
         Debug.Log($"{name} died.");
 
         if (destroyOnDeath)
-        {
             Destroy(gameObject, destroyDelay);
-        }
     }
 
     // --------------------------------------------------
@@ -181,15 +146,9 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
         if (isDead || amount <= 0f)
             return;
 
-        currentHealth = Mathf.Min(
-            maxHealth,
-            currentHealth + amount
-        );
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
 
-        OnHealthChanged?.Invoke(
-            currentHealth,
-            maxHealth
-        );
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     public void RestoreShield(float amount)
@@ -197,15 +156,9 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
         if (isDead || amount <= 0f)
             return;
 
-        currentShield = Mathf.Min(
-            maxShield,
-            currentShield + amount
-        );
+        currentShield = Mathf.Min(maxShield, currentShield + amount);
 
-        OnShieldChanged?.Invoke(
-            currentShield,
-            maxShield
-        );
+        OnShieldChanged?.Invoke(currentShield, maxShield);
     }
 
     // --------------------------------------------------
@@ -239,6 +192,10 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
                 return false;
         }
     }
+
+    // --------------------------------------------------
+    // NOTIFICATIONS
+    // --------------------------------------------------
 
     private void NotifyChanges()
     {

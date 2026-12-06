@@ -1,10 +1,8 @@
 
-using System.Collections;
-using UnityEditor.Rendering;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(PlayerTestInputHandler))]
+[RequireComponent(typeof(PlayerInputHandler))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
@@ -20,55 +18,60 @@ public class PlayerMovement : MonoBehaviour
     [Header("Stats")]
     [SerializeField] private PlayerStats playerStats;
 
-    [Header("Health")]
-    [SerializeField] private CharacterHealth playerHealth;
+    [Header("Animation")]
+    [SerializeField] private PlayerAnimationController animationController;
 
     private Rigidbody rb;
-    private PlayerTestInputHandler inputHandler;
+    private PlayerInputHandler inputHandler;
 
     private Vector3 movementDirection;
     private Vector3 facingDirection;
 
-    private Timer healthRegenTimer = new();
-    private bool timerIsRunning = false;
-    private float timeRemaining;
-
     public bool IsDodging { get; private set; }
 
-    private void Start()
-    {
-        timeRemaining = playerStats.HealthRegenerationTimer;
-    }
+    public Vector3 FacingDirection =>
+        facingDirection.sqrMagnitude > 0.001f
+            ? facingDirection.normalized
+            : transform.forward;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        inputHandler = GetComponent<PlayerTestInputHandler>();
+        inputHandler = GetComponent<PlayerInputHandler>();
+
         if (playerStats == null)
             playerStats = GetComponent<PlayerStats>();
+
+        if (animationController == null)
+            animationController = GetComponent<PlayerAnimationController>();
     }
 
     private void Update()
     {
         CalculateMovement();
+        UpdateMovementAnimation();
     }
 
     private void FixedUpdate()
     {
         Move();
         Rotate();
-        ApplyRegeneration();
     }
 
     public void SetDodging(bool value)
     {
         IsDodging = value;
+
+        UpdateMovementAnimation();
     }
 
     private void CalculateMovement()
     {
-        if (cameraTransform == null)
+        if (cameraTransform == null || inputHandler == null)
+        {
+            movementDirection = Vector3.zero;
             return;
+        }
 
         Vector2 input = inputHandler.MoveInput;
 
@@ -79,7 +82,10 @@ public class PlayerMovement : MonoBehaviour
         cameraRight.y = 0f;
 
         if (cameraForward.sqrMagnitude < 0.001f)
+        {
+            movementDirection = Vector3.zero;
             return;
+        }
 
         cameraForward.Normalize();
         cameraRight.Normalize();
@@ -106,6 +112,18 @@ public class PlayerMovement : MonoBehaviour
         {
             facingDirection = cameraForward;
         }
+    }
+
+    private void UpdateMovementAnimation()
+    {
+        if (animationController == null)
+            return;
+
+        bool isMoving =
+            movementDirection.sqrMagnitude > 0.01f &&
+            !IsDodging;
+
+        animationController.SetMoving(isMoving);
     }
 
     private void Move()
@@ -141,49 +159,5 @@ public class PlayerMovement : MonoBehaviour
         );
 
         rb.MoveRotation(newRotation);
-    }
-
-    private void ApplyRegeneration()
-    {
-        //Regeneration Effect
-        //if (playerStats.IsInCombat)
-        //if(true)
-        //{
-        //
-        //}
-        /*else
-        {
-            healthRegenTimer.timerIsRunning = false;
-        }*/
-        //healthRegenTimer.timerIsRunning = true;
-        //print($"timer: {healthRegenTimer.timeRemaining}");
-        if (timeRemaining > 0 && !timerIsRunning)
-        {
-            timerIsRunning = true;
-            StartCoroutine(RegenTimer(healthRegenTimer.timeRemaining));
-            timerIsRunning = false;
-        }
-        else
-        {
-            timeRemaining = playerStats.HealthRegenerationTimer;
-        }
-        //yield return new WaitForSeco  nds(playerStats.HealthRegenerationTimer);
-        //print(healthRegenTimer.timeRemaining);
-        //if (healthRegenTimer.timeRemaining == 0)
-        /*{
-            healthRegenTimer.timeRemaining = playerStats.HealthRegenerationTimer;
-        }*/
-    }
-    public IEnumerator RegenTimer(float wait)
-    {
-        yield return new WaitForSeconds(wait);
-        timeRemaining = playerStats.HealthRegenerationTimer;
-        playerHealth.RestoreHealth(1);
-        timerIsRunning = false;
-        print("Happened");
-    }
-    private void Temp()
-    {
-        timerIsRunning = false;
     }
 }

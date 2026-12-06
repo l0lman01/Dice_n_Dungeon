@@ -13,8 +13,8 @@ TagManager:
   - UI
   - playerLayer
   - enemyLayers
-  - 
-  - 
+  - Ground
+  - Walls
   - 
   - 
   - 
