@@ -16,8 +16,8 @@ MonoBehaviour:
   effectName: Heroism
   description: Gives a small chance of retriving 1.5 HP instead of going down
   icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
-  activationMode: 2
+  activationMode: 0
   levels:
   - value: 10
   - value: 15
-  - value: 25
+  - value: 20

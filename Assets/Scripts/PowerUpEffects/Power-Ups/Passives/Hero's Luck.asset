@@ -16,8 +16,8 @@ MonoBehaviour:
   effectName: Hero's Luck
   description: Gives a chance to not loose a shield when taking damage
   icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
-  activationMode: 2
+  activationMode: 0
   levels:
   - value: 5
   - value: 10
-  - value: 15
+  - value: 25

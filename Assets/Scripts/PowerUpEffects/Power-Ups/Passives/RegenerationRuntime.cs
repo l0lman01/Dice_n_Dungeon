@@ -128,7 +128,9 @@ public class RegenerationRuntime : MonoBehaviour
         float actualHealing = Mathf.Min(HealAmount, missingHealth);
 
         isHealing = true;
-        characterHealth.RestoreHealth(actualHealing);
+        characterHealth.RestoreHealth(0.5f);
+        timer = regenerationInterval;
+        actualHealing -= 0.5f;
         isHealing = false;
 
         Debug.Log(

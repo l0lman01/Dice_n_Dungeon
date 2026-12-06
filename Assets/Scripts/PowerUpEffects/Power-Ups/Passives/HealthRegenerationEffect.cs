@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [CreateAssetMenu(
     fileName = "Regeneration",
@@ -9,6 +10,7 @@ public class RegenerationEffect : PassiveEffectData
 {
     public override void Apply(EffectContext context, int level)
     {
+        Debug.Log("GOT HERE");
         if (context == null ||
             context.CharacterHealth == null ||
             context.EquippedEffect == null ||
@@ -19,11 +21,10 @@ public class RegenerationEffect : PassiveEffectData
         }
 
         EffectLevelData levelData = GetLevelData(level);
-
         if (levelData == null)
             return;
 
-        float interval = levelData.Value;
+        float interval = 3f;
 
         RegenerationRuntime runtime =
             context.Owner.AddComponent<RegenerationRuntime>();

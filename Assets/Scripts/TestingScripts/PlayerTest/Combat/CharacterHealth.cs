@@ -69,9 +69,11 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
             return;
 
         // HERO'S LUCK
-        float blockChance = playerStats != null
-            ? Mathf.Clamp(playerStats.BlockChance, 0f, 100f)
-            : 0f;
+        float blockChance = 0;
+        if (playerStats != null)
+        {
+            blockChance = Mathf.Clamp(playerStats.BlockChance, 0f, 100f);
+        }
 
         float randomChance = UnityEngine.Random.Range(0f, 100f);
 
@@ -124,6 +126,22 @@ public class CharacterHealth : MonoBehaviour, IDamageable, IResourceReceiver
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
             Debug.Log($"{name}: Health restored by Debug Mode.");
+            return;
+        }
+
+        // HEROISM
+        float resChance = 0;
+        if (playerStats != null)
+        {
+            resChance = Mathf.Clamp(playerStats.ResurectionChance, 0f, 100f);
+        }
+
+        float randomChance = UnityEngine.Random.Range(0f, 100f);
+        Debug.Log($"{randomChance} {resChance}");
+        if (randomChance < resChance)
+        {
+            Debug.Log($"{name} resurected!");
+            RestoreHealth(2.5f);
             return;
         }
 
