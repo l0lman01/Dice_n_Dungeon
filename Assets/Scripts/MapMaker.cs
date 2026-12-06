@@ -45,6 +45,7 @@ public class MapMaker : MonoBehaviour
         
         //Generate keyrooms
         List<Module> keyRooms = new();
+        keyModuleAmount = Mathf.Min(keyModuleAmount, width * length - 2); // Fix: more key rooms than free cells looped forever
         for (int i = 0; i < keyModuleAmount; i++)
         {
             Module module = new();
@@ -52,7 +53,7 @@ public class MapMaker : MonoBehaviour
             module.position.Y = Random.Range(0, length);
             while ((module.position.X == startPosX && module.position.Y == startPosY)
                 || (module.position.X == endPosX && module.position.Y == endPosY)
-                || keyRooms.Contains(module))
+                || keyRooms.Exists(k => k.position.X == module.position.X && k.position.Y == module.position.Y)) // Fix: Contains compared references, so duplicates passed
             {
                 module.position.X = Random.Range(0, width);
                 module.position.Y = Random.Range(0, length);
@@ -118,7 +119,7 @@ public class MapMaker : MonoBehaviour
         {
             length = 2;
         }
-        if (width < 0)
+        if (width < 1) // Fix: width 0 crashed (empty grid)
         {
             width = 1;
         }
@@ -136,7 +137,7 @@ public class MapMaker : MonoBehaviour
 
     void MakePath(MatriceMap matriceMap, Module m1, Module m2)
     {
-        MatricePos currentCoord = m1.position;
+        MatricePos currentCoord = new(m1.position.X, m1.position.Y); // Fix: walking m1.position itself moved the module (key rooms ended up disconnected)
 
         //string Xpos = "Unchanged";
         //string Ypos = "Unchanged";
@@ -147,7 +148,7 @@ public class MapMaker : MonoBehaviour
         int safety = 0;
         while (searching)
         {
-            if(currentCoord == m2.position || safety > 100)
+            if((currentCoord.X == m2.position.X && currentCoord.Y == m2.position.Y) || safety > 100) // Fix: == compared references
             {
                 searching = false;
             }
@@ -221,11 +222,13 @@ public class MapMaker : MonoBehaviour
                         break;
                     //Keyroom
                     case 3:
-                        Instantiate(KeyModules[Random.Range(0, KeyModules.Count - 1)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        if (KeyModules.Count > 0) // Fix: Range(0, Count - 1) skipped the last prefab and crashed when empty
+                            Instantiate(KeyModules[Random.Range(0, KeyModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Room
                     case 4:
-                        Instantiate(mapModules[Random.Range(0, mapModules.Count - 1)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
+                        if (mapModules.Count > 0) // Fix: same as key rooms
+                            Instantiate(mapModules[Random.Range(0, mapModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         break;
                     //Void
                     case 255:
@@ -233,10 +236,7 @@ public class MapMaker : MonoBehaviour
                         {
                             Instantiate(mapBackgroundModules[Random.Range(0, mapBackgroundModules.Count)], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
                         }
-                        else
-                        {
-                            Instantiate(mapModules[4], new Vector3(cordX * spacing, 0, cordY * spacing), transform.rotation);
-                        }
+                        // Fix: the fallback used mapModules[4], which crashed with fewer than 5 modules: leave the cell empty instead
                         break;
                     default:
                         break;

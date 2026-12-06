@@ -30,6 +30,14 @@ namespace DiceNDungeon.Level
         public Vector3 ArrivalPoint => RoomIds.InFront(transform, arrivalDistance);
         public Room Room => GetComponentInParent<Room>();
 
+        /// <summary>Sets the IDs of a zone created at runtime (e.g. by <see cref="RoomLinker"/>).</summary>
+        public void Link(string ownId, string destination, float arrival)
+        {
+            id = ownId;
+            destinationId = destination;
+            arrivalDistance = Mathf.Max(0f, arrival);
+        }
+
         protected override void OnPlayerEnter(GameObject player)
         {
             var teleporter = player.GetComponent<PlayerTeleporter>();

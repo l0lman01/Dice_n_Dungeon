@@ -5,6 +5,10 @@ to black, moves the player to the linked zone in another room, spawns that room'
 back in. Zones are linked in pairs and work **both ways**: zone A takes you to zone B, and stepping on zone B takes you
 back to zone A. Nothing here needs code: it's all components on the room prefab. MapMaker itself is not changed.
 
+Rooms placed **side by side** (like the MapMaker grid) don't need teleport zones: walking into a room's floor area
+counts as entering it (its enemies spawn the first time). Untick **Enter On Walk In** on the `Room` to allow teleport
+entry only.
+
 ## Setting up a room prefab
 
 | On... | Add | Settings |
@@ -33,8 +37,8 @@ Rules of thumb:
 
 ## Already set up (nothing to do)
 
-- The player prefab (`Mike Dieson`) has `PlayerTeleporter`: fade timings (out / hold / in), whoosh sound, arrival effect.
-  The player is frozen and can't take damage during the trip.
+- The player (`Player Character`, inside `Room_Start`) gets a `PlayerTeleporter` in the prototype's start room variant:
+  fade timings (out / hold / in), whoosh sound, arrival effect. The player is frozen during the trip.
 - The game UI has the black fade (`ScreenFadeController`) and the map (`MapController`); the Cinemachine camera has
   `CameraTeleportWarp` (the camera cuts instead of flying across the map). For a new gameplay scene: menu
   **Dice n Dungeon > UI > 2. Add Game UI To Open Scene** adds all of them.
@@ -44,6 +48,22 @@ Rules of thumb:
 The minimap (top right) and the full map (**M** / gamepad **Select**, pauses the game) show every room the player has
 stood in, and a line between two rooms once the player went from one to the other. Nothing to set up: any object with a
 `Room` component appears, sized from its renderers (floors, walls). A room the player never entered stays hidden.
+
+## The prototype
+
+`Assets/Scenes/Prototype.unity` generates the level with the MapMaker from **variants** of your prefabs in
+`Assets/_Project/Prefabs/Prototype` (`P_<your prefab name>`): your originals in `Assets/LD` are untouched, and your changes
+to them show up in the variants. The variants enlarge the rooms (x2 on the ground: 60 m), add invisible walls on the
+edges, a `Room`, two `EnemySpawnPoint`s (placed on free floor) and, in `P_Room_End`, the exit pad.
+
+Rooms are spread apart on the grid (100 m). When the level starts, `RoomLinker` puts a **door** (purple pad, a
+`RoomExit`) in the middle of each side that faces another room: the east door of a room leads to the west door of the
+room to its east, and back. The map draws each room's real floor (walls and holes included).
+
+**New or changed LD room?** Menu **Dice n Dungeon > Prototype > Rebuild Room Variants** (with `Prototype.unity` open,
+then save). Every prefab in `Assets/LD/Room` and `Assets/LD/KeyRoom` gets its variant; the scale, gap, enemies and
+door look are in `Prefabs/Prototype/PrototypeRoomSettings.asset`. Edit the variants by hand only for one-off tweaks:
+a rebuild resets them.
 
 ## Try it
 

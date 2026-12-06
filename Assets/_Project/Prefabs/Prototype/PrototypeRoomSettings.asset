@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ce5603fddc64d44a24252d9be32a4e, type: 3}
+  m_Name: PrototypeRoomSettings
+  m_EditorClassIdentifier: Game.Editor::DiceNDungeon.Editor.PrototypeRoomSettings
+  roomsFolder: Assets/LD/Room
+  keyRoomsFolder: Assets/LD/KeyRoom
+  startRoom: {fileID: 4237661152283831231, guid: 786373ad0f51bfa4f8ffe8a13e7c1e2f, type: 3}
+  endRoom: {fileID: 373621446196226902, guid: e61e5885f6d40f141b377bb1de0ecfbd, type: 3}
+  voidRoom: {fileID: 7274384214717808789, guid: 046e119ce4123a74b9bf693f2e79ede8, type: 3}
+  baseRoomSize: 30
+  scale: 2
+  gapBetweenRooms: 40
+  meleeEnemy: {fileID: 8849752941301571483, guid: 1b8a039150e97cb449fedaaf21344590, type: 3}
+  rangedEnemy: {fileID: 7149480229544809209, guid: 37560270d3746484098ff34abedc4195, type: 3}
+  specialEnemy: {fileID: 4963726813668824957, guid: d8bcfd45b2260cb49bd0cb7f48ccd9ca, type: 3}
+  doorMaterial: {fileID: 2100000, guid: 703faae595bcc52449817c06149f04ac, type: 2}
+  runWonChannel: {fileID: 11400000, guid: a1ac21e13c960a241b9f95237221a261, type: 2}
+  fadeChannel: {fileID: 11400000, guid: 34ab2f5f4a795974ab2b4cb9b19b7ef3, type: 2}
+  teleportSound: {fileID: 11400000, guid: 9889a4135c90c0f48810f7c81a6cd4cc, type: 2}
+  teleportVfx: {fileID: 11400000, guid: e5e6383dcb1628b408df21dde5d54057, type: 2}

@@ -15,7 +15,8 @@ namespace DiceNDungeon.UI
     [RequireComponent(typeof(UIDocument))]
     public class MapController : MonoBehaviour
     {
-        [Tooltip("Player tracked on the map. Empty = found automatically in the scene.")]
+        [Tooltip("Player tracked on the map. Empty = found automatically (our die player or any \"Player\"-tagged " +
+                 "object, also once it spawns).")]
         [SerializeField] private PlayerDie player; // position and facing
 
         [Tooltip("Seconds between two scans for rooms (rooms generated after the start are picked up).")]
@@ -30,6 +31,10 @@ namespace DiceNDungeon.UI
         private MapView minimap;
         private MapView fullMap;
         private float nextScan;
+        private Transform target; // the tracked player
+        private float nextLookup; // unscaled time of the next player search while none is found
+
+        private const float LookupInterval = 0.5f; // s
 
         public int RevealedCount => reveal.Revealed.Count;
         public Room CurrentRoom => reveal.Current;
@@ -37,6 +42,7 @@ namespace DiceNDungeon.UI
         private void Awake()
         {
             if (player == null) player = FindAnyObjectByType<PlayerDie>();
+            if (player != null) target = player.transform;
         }
 
         private void Start()
@@ -62,10 +68,16 @@ namespace DiceNDungeon.UI
 
         private void Update()
         {
-            if (player == null) return;
+            if (target == null && Time.unscaledTime >= nextLookup)
+            {
+                nextLookup = Time.unscaledTime + LookupInterval;
+                GameObject found = PlayerLookup.Find();
+                if (found != null) target = found.transform;
+            }
+            if (target == null) return;
             if (Time.unscaledTime >= nextScan) ScanRooms();
 
-            Vector3 position = player.transform.position;
+            Vector3 position = target.position;
             int index = MapMath.FindRoomAt(new Vector2(position.x, position.z), footprints);
             reveal.SetCurrent(index >= 0 ? rooms[index] : null);
             Refresh();
@@ -87,6 +99,7 @@ namespace DiceNDungeon.UI
         private void Refresh()
         {
             data.Rooms.Clear();
+            data.Shapes.Clear();
             data.Links.Clear();
             data.Current = -1;
             foreach (Room room in reveal.Revealed)
@@ -94,6 +107,8 @@ namespace DiceNDungeon.UI
                 if (room == null) continue;
                 if (room == reveal.Current) data.Current = data.Rooms.Count;
                 data.Rooms.Add(MapMath.Footprint(room.WorldBounds));
+                FloorShape floor = room.Floor; // sampled once, the first time the room is revealed
+                data.Shapes.Add(floor.Count > 0 ? floor : null);
             }
             foreach ((Room from, Room to) in reveal.Links)
             {
@@ -101,9 +116,9 @@ namespace DiceNDungeon.UI
                 data.Links.Add((MapMath.Footprint(from.WorldBounds).center, MapMath.Footprint(to.WorldBounds).center));
             }
             data.Explored = MapMath.Encapsulate(data.Rooms);
-            if (player != null)
+            if (target != null)
             {
-                Transform t = player.transform;
+                Transform t = target;
                 data.Player = new Vector2(t.position.x, t.position.z);
                 Vector2 forward = new(t.forward.x, t.forward.z);
                 if (forward.sqrMagnitude > 1e-4f) data.PlayerForward = forward.normalized;

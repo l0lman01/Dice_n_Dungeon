@@ -286,7 +286,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5447edb83db4117bc10d9075ab44a97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.UI::DiceNDungeon.UI.MainMenuController
-  gameSceneName: Leo
+  gameSceneName: Prototype
   uiSounds: {fileID: 11400000, guid: 9ecab6dbfef13b14db0035632cd69627, type: 2}
 --- !u!114 &1693706289
 MonoBehaviour:
