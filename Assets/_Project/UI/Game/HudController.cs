@@ -2,6 +2,7 @@ using DiceNDungeon.Abilities;
 using DiceNDungeon.Combat;
 using DiceNDungeon.Dice;
 using DiceNDungeon.Player;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -23,6 +24,9 @@ namespace DiceNDungeon.UI
         [Tooltip("Player health. Empty = found automatically (any IHealthSource on the player, also once it spawns).")]
         [SerializeField] private Health playerHealth; // source of the HP bar
 
+        [Tooltip("Show our HP bar. Off when another HUD shows the player's health (e.g. the teammate hearts canvas).")]
+        [SerializeField] private bool showHealthBar = true; // false = hearts HUD instead
+
         [Tooltip("Milliseconds the die icon stays enlarged after a new face lands.")]
         [SerializeField] private int popDurationMs = 150; // ms
 
@@ -35,6 +39,11 @@ namespace DiceNDungeon.UI
         private ProgressBar rollBar;
         private ProgressBar abilityBar;
         private IHealthSource health;
+        private VisualElement bossPanel;
+        private Label bossName;
+        private ProgressBar bossBar;
+        private IBossFight bossFight;
+        private float nextBossLookup; // unscaled time of the next boss fight search while none is found
         private float nextLookup; // unscaled time of the next player search while none is found
 
         private const float LookupInterval = 0.5f; // s
@@ -70,12 +79,17 @@ namespace DiceNDungeon.UI
             healthBar = root.Q<ProgressBar>("healthBar");
             rollBar = root.Q<ProgressBar>("rollBar");
             abilityBar = root.Q<ProgressBar>("abilityBar");
+            bossPanel = root.Q("bossPanel");
+            bossName = root.Q<Label>("bossName");
+            bossBar = root.Q<ProgressBar>("bossBar");
 
             // Without our die player (e.g. the teammate player prefab), only the HP bar applies.
             bool ourPlayer = playerDie != null;
             root.Q("facePanel")?.EnableInClassList("is-hidden", !ourPlayer);
             rollBar?.EnableInClassList("is-hidden", playerRoll == null);
             abilityBar?.EnableInClassList("is-hidden", playerAbilities == null);
+            healthBar?.EnableInClassList("is-hidden", !showHealthBar);
+            root.Q("bars")?.EnableInClassList("is-hidden", !showHealthBar && playerRoll == null && playerAbilities == null);
             if (ourPlayer && playerDie.CurrentFace != null) ShowFace(playerDie.CurrentFace);
         }
 
@@ -110,11 +124,13 @@ namespace DiceNDungeon.UI
                 GameObject player = PlayerLookup.Find();
                 if (player != null) health = player.GetComponent<IHealthSource>();
             }
-            if (health != null)
+            if (health != null && showHealthBar)
             {
                 healthBar.value = health.Max > 0f ? health.Current / health.Max : 0f;
                 healthBar.title = $"HP {Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}";
             }
+
+            UpdateBossBar();
 
             if (playerRoll != null)
             {
@@ -132,6 +148,23 @@ namespace DiceNDungeon.UI
                     abilityBar.title = playerAbilities.CooldownRemaining > 0f ? active.DisplayName : $"{active.DisplayName} ready";
                 }
             }
+        }
+
+        /// <summary>Boss HP bar at the top while a boss fight (<see cref="IBossFight"/>, e.g. the boss room) is in progress.</summary>
+        private void UpdateBossBar()
+        {
+            if (bossPanel == null) return;
+            if (bossFight == null && Time.unscaledTime >= nextBossLookup)
+            {
+                nextBossLookup = Time.unscaledTime + LookupInterval;
+                bossFight = FindObjectsByType<MonoBehaviour>().OfType<IBossFight>().FirstOrDefault();
+            }
+            bool show = bossFight is Object alive && alive != null && bossFight.InProgress && bossFight.Health != null;
+            bossPanel.EnableInClassList("is-hidden", !show);
+            if (!show) return;
+            IHealthSource boss = bossFight.Health;
+            bossName.text = bossFight.BossName;
+            bossBar.value = boss.Max > 0f ? boss.Current / boss.Max : 0f;
         }
 
         /// <summary>0 = just used, 1 = ready.</summary>

@@ -16,6 +16,9 @@ MonoBehaviour:
   keyRoomsFolder: Assets/LD/KeyRoom
   startRoom: {fileID: 4237661152283831231, guid: 786373ad0f51bfa4f8ffe8a13e7c1e2f, type: 3}
   endRoom: {fileID: 373621446196226902, guid: e61e5885f6d40f141b377bb1de0ecfbd, type: 3}
+  bossRoom: {fileID: 373621446196226902, guid: d460119826c7d1b4bb1a26525cd68ca7, type: 3}
+  boss: {fileID: 1500055002488215660, guid: e4ea7170f786f0c45ac626cb698df235, type: 3}
+  player: {fileID: 6146761975604046861, guid: ffc0cbb768a62ca43a0a6aefc6bfc335, type: 3}
   voidRoom: {fileID: 7274384214717808789, guid: 046e119ce4123a74b9bf693f2e79ede8, type: 3}
   baseRoomSize: 30
   scale: 2

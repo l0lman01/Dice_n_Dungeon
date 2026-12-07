@@ -15,7 +15,7 @@ MonoBehaviour:
   effectID: attack_speed_up
   effectName: Attack Speed Up
   description: Your attack speed increases
-  icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
+  icon: {fileID: 1914648460363334617, guid: 74f3a84ef1470174a8955740778bb7d5, type: 3}
   activationMode: 0
   levels:
   - value: 1.5

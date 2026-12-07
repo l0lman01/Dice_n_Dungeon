@@ -359,6 +359,14 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 3445415712850633403, guid: b587651276f4c53478770395ce539717, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3445415712850633403, guid: b587651276f4c53478770395ce539717, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 6459219582260326298, guid: b587651276f4c53478770395ce539717, type: 3}
       propertyPath: m_LocalScale.x
       value: 60

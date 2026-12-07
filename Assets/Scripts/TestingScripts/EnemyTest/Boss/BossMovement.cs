@@ -104,6 +104,13 @@ public class BossMovement : MonoBehaviour
 
     public void Activate()
     {
+        // Fix: the boss can be spawned before the player (generated level): look the player up when the fight starts.
+        if (target == null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) target = player.transform;
+        }
+
         currentState = MovementState.PhaseOne;
 
         if (phaseOnePosition != null)

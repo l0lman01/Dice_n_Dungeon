@@ -36,6 +36,9 @@ namespace DiceNDungeon.UI
             BindPanelButton(root.Q<Button>("controlsButton"), controls);
             BindPanelButton(root.Q<Button>("creditsButton"), new CreditsPanel(root.Q("creditsPanel"), ShowMenuButtons));
             root.Q<Button>("quitButton").clicked += GameFlow.Quit;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            root.Q<Button>("quitButton").AddToClassList("is-hidden"); // a browser tab can't be quit
+#endif
             if (uiSounds != null) uiSounds.BindButtons(root); // panels are template instances inside root
             play.Focus();
         }

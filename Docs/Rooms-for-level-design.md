@@ -54,7 +54,12 @@ stood in, and a line between two rooms once the player went from one to the othe
 `Assets/Scenes/Prototype.unity` generates the level with the MapMaker from **variants** of your prefabs in
 `Assets/_Project/Prefabs/Prototype` (`P_<your prefab name>`): your originals in `Assets/LD` are untouched, and your changes
 to them show up in the variants. The variants enlarge the rooms (x2 on the ground: 60 m), add invisible walls on the
-edges, a `Room`, two `EnemySpawnPoint`s (placed on free floor) and, in `P_Room_End`, the exit pad.
+edges, a `Room` and two `EnemySpawnPoint`s (placed on free floor).
+- `Room_Start`: the copy of the player inside your prefab is replaced by the up-to-date `Prefab/Player Character`.
+- `Room_Boss` is the last room of the level (`Room_End` is only used if there is no boss room): the boss stands in the
+  middle and attacks 1.5 s after the player enters; beating it wins the run.
+- Keep each room's root at floor level: decor may hang below it, but the "walked into the room" trigger sits on the
+  root's height.
 
 Rooms are spread apart on the grid (100 m). When the level starts, `RoomLinker` puts a **door** (purple pad, a
 `RoomExit`) in the middle of each side that faces another room: the east door of a room leads to the west door of the

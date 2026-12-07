@@ -13,7 +13,7 @@ Unity 6000.6.9f1, URP, Input System 1.20 (project-wide actions), Cinemachine 6.6
 ```
 Assets/_Project/
   Scripts/      Game.Runtime.asmdef, namespace DiceNDungeon.<Folder>
-    Core/       Stat + StatModifier (pure C#), OrientationMath (pure C#), event channels (ScriptableObject)
+    Core/       Stat + StatModifier (pure C#), OrientationMath (pure C#), ObstacleSteering (pure C#: enemy wall avoidance, no NavMesh), event channels (ScriptableObject)
     Input/      PlayerInputReader + MenuInputReader + InputMaps (namespace DiceNDungeon.Inputs): the ONLY place that touches the Input System
     Audio/      SoundEvent (ScriptableObject: clips, volume, pitch range, 2D/3D, min interval) -> sound.Play(position) from any script ;
                 OneShotAudio (temporary source, real time, survives scene loads), SoundVariation (pure C#),
@@ -36,16 +36,20 @@ Assets/_Project/
                 CharacterController or Rigidbody player, Pause While Traveling = other rigs' movement scripts)
     Dice/       DieFaceData, DieDefinition (ScriptableObjects), DieRoller, DieOrientation (pure C#)
     Abilities/  Ability -> PassiveAbility (stat modifiers) / ActiveAbility (Activate) -> ShockwaveAbility example
-    Combat/     Health, IHealthSource (read-only health for UI/game flow), IDamageable, IInvulnerabilitySource, DamageInfo
+    Combat/     Health, IHealthSource (read-only health for UI/game flow), IBossFight (boss HP bar), IDamageable, IInvulnerabilitySource, DamageInfo
     Loot/       LootTable (weights, counts, nothing weight) -> PickupDefinition (world prefab + LootEffect[]) ;
                 LootDropper (drops on Health.Died or Drop()), LootSpawner, Pickup (trigger), PickupCollector (on the player prefab)
                 Effects/: HealEffect, StatBoostEffect (duration 0 = permanent). New loot kind = new LootEffect subclass.
     Core/       also GameSettings (PlayerPrefs: volume, mouse sensitivity), GameFlow (scene loads, quit, resets pause state)
   Integration/  NO asmdef (= Assembly-CSharp, sees the teammates' scripts in Assets/Scripts): adapters from their code to
-                our interfaces, e.g. CharacterHealthSource (their CharacterHealth -> IHealthSource). Their code stays untouched.
-  Prefabs/Prototype/  variants of the LD room prefabs (P_*, x2 ground scale, edge walls, Room, EnemySpawnPoints, exit pad in
-                P_Room_End, teleporter + adapters on the player in P_Room_Start), made by menu Dice n Dungeon > Prototype >
-                Rebuild Room Variants (Editor/PrototypeMenu.cs, settings PrototypeRoomSettings.asset). Rebuild after LD changes.
+                our interfaces, e.g. CharacterHealthSource (their CharacterHealth -> IHealthSource), BossArena (starts their
+                BossController on first room entry, victory on its death). Their code is only touched for marked "// Fix:" bugs.
+                PlayerHudBinder (on Prefabs/Prototype/Player HUD.prefab = Daniel's hearts/shields/face-slots Canvas): binds
+                their HealthUI / PowerUpSlotsUI / ActiveFaceUI to the player once PlayerLookup finds it (our HP bar is hidden then).
+  Prefabs/Prototype/  variants of the LD room prefabs (P_*, x2 ground scale, edge walls, Room, EnemySpawnPoints ; P_Room_Boss =
+                last room: Boss prefab + BossArena ; P_Room_Start: LD's player copy swapped for Prefab/Player Character + teleporter/adapters), made by menu Dice n Dungeon > Prototype >
+                Rebuild Room Variants (Editor/PrototypeMenu.cs, settings PrototypeRoomSettings.asset). Rebuild after LD changes
+                (also deletes variants whose LD room is gone, adds the RewardSpawner for enemy drops).
   UI/           UI Toolkit, Game.UI.asmdef, namespace DiceNDungeon.UI, one feature folder = .uxml + .uss + controller
     Theme/DiceTheme.tss  shared tokens/styles (assigned in PanelSettings.asset)
     Splash/     "Press F Studio" opening screen: waits for the F key (Menu/PressF), then loads MainMenu
@@ -76,7 +80,9 @@ Editor menu **Dice n Dungeon > UI** (`Editor/UISetupMenu.cs`). Input map `Menu`:
 
 ## UI conventions (UI Toolkit)
 - All styling in USS (no inline `style=` in UXML, no `element.style.*` in C# except data-driven values like a face color).
-- Show/hide with the `is-hidden` class; overlays use `overlay-host overlay`. UXML `name` camelCase, USS classes kebab-case (BEM: `block__element--modifier`).
+- Show/hide with the `is-hidden` class; overlays use `overlay-host overlay`. **WebGL**: the Splash only showed what was visible
+  from its first frame (opacity / visibility / display changes, USS transitions stayed invisible there, so it no longer animates);
+  menu panels opened by clicks work. The teleport screen fade just cuts in WebGL. UXML `name` camelCase, USS classes kebab-case (BEM: `block__element--modifier`).
 - Query UI elements in `Start` (UIDocument builds its tree in its own OnEnable).
 
 ## Coding conventions
@@ -103,7 +109,9 @@ Editor menu **Dice n Dungeon > UI** (`Editor/UISetupMenu.cs`). Input map `Menu`:
 - Personal sandbox scenes (`Assets/Scenes/<Name>.unity`), shared work goes into prefabs.
 - `Assets/Scenes/Prototype.unity`: first playable. MapMaker generates the level from the P_* room variants (Room_Start
   brings the player prefab `Player Character` + camera), rooms 100 m apart linked by door zones (RoomLinker), enemies
-  spawn on first entry, exit pad in the end room = victory, death = game over. Our own player prefab was removed.
+  spawn on first entry, boss arena (Room_Boss) is the last room: beating the boss = victory, death = game over.
+  Shipped as WebGL (gzip + decompression fallback; build scenes: Splash, MainMenu, Prototype; Quit hidden on WebGL).
+  VFX Graph doesn't render on WebGL: gameplay effects use particle prefabs (FX_*). Our own player prefab was removed.
   Our UI (HUD HP bar, pause, map, end screens) works with that player through IHealthSource / PlayerLookup.
 - `Assets/Scenes/TestRoom.unity`: manual test of everything (spikes, pickups, dummies with loot, sound pads, exit = victory,
   "6 Rooms" teleport chain with spawned enemies).

@@ -15,7 +15,7 @@ MonoBehaviour:
   effectID: damage_up
   effectName: Damage Up
   description: 
-  icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
+  icon: {fileID: 896254215792908961, guid: 1c3ad98a370ef7b42aa5035cb5902be3, type: 3}
   activationMode: 0
   levels:
   - value: 1.5

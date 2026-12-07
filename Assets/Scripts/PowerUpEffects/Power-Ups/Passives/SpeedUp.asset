@@ -15,7 +15,7 @@ MonoBehaviour:
   effectID: speed_up
   effectName: Speed Up
   description: 
-  icon: {fileID: 383688922989568319, guid: 71487f6f984ccc44fa53f7d8ee23990a, type: 3}
+  icon: {fileID: 8482908543927168598, guid: 7420f2b0c8d290945a5f31eca3c3ec90, type: 3}
   activationMode: 0
   levels:
   - value: 1.2

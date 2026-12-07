@@ -1,4 +1,5 @@
 
+using DiceNDungeon.Core;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -13,12 +14,21 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private float rotationSpeed = 540f;
     [SerializeField] private float stoppingDistance = 1.5f;
 
+    [Header("Obstacle Avoidance")]
+    [Tooltip("How far ahead walls are looked for, in meters (0 = walk straight at the target).")]
+    [SerializeField] private float avoidanceProbe = 2f; // m
+    [Tooltip("Radius of the probe, about the enemy's half width, in meters.")]
+    [SerializeField] private float avoidanceRadius = 0.4f; // m
+
     [Header("Knockback")]
     [SerializeField] private float knockbackForce = 3f;
     [SerializeField] private float knockbackDuration = 0.2f;
 
     private Transform target;
     private float knockbackEndTime;
+    private Vector3 steering;      // direction chosen this physics step
+    private float steeringTime = -1f;
+    private Vector3 lastSteering;  // previous choice, to avoid jitter along walls
 
     public bool IsBeingKnockedBack =>
         Time.time < knockbackEndTime;
@@ -85,12 +95,37 @@ public class EnemyMovement : MonoBehaviour
         target = newTarget;
     }
 
+    // Fix: go around walls instead of pushing straight into them (no NavMesh in the project).
     private Vector3 GetMovementDirection()
     {
         Vector3 direction = target.position - rb.position;
         direction.y = 0f;
+        direction.Normalize();
+        if (avoidanceProbe <= 0f) return direction;
 
-        return direction.normalized;
+        if (steeringTime == Time.fixedTime) return steering; // once per physics step
+        steeringTime = Time.fixedTime;
+        float probe = Mathf.Min(avoidanceProbe, DistanceToTarget);
+        steering = probe <= 0.01f ? direction : ObstacleSteering.Choose(direction, lastSteering, Clearance, probe);
+        lastSteering = steering;
+        return steering;
+    }
+
+    /// <summary>Free distance in a direction: walls and props only (characters and triggers ignored).</summary>
+    private float Clearance(Vector3 direction)
+    {
+        Vector3 origin = rb.position + Vector3.up * 0.6f;
+        float probe = Mathf.Min(avoidanceProbe, DistanceToTarget);
+        RaycastHit[] hits = Physics.SphereCastAll(origin, avoidanceRadius, direction, probe, ~0, QueryTriggerInteraction.Ignore);
+        float nearest = probe;
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.rigidbody != null && !hit.rigidbody.isKinematic) continue; // characters
+            if (hit.collider.transform.IsChildOf(transform)) continue;       // itself
+            if (hit.distance <= 0f) continue;                                 // overlapping at start (floor)
+            nearest = Mathf.Min(nearest, hit.distance);
+        }
+        return nearest;
     }
 
     private void MoveTowardsTarget()

@@ -1664,8 +1664,8 @@ MonoBehaviour:
   rotationSpeed: 720
   diagonalInputThreshold: 0.1
   cameraTransform: {fileID: 0}
-  playerStats: {fileID: 0}
-  animationController: {fileID: 0}
+  playerStats: {fileID: 2770201459991787578}
+  animationController: {fileID: 445742439238547093}
 --- !u!114 &2167074825120795873
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1695,11 +1695,12 @@ MonoBehaviour:
   dodgeAction: {fileID: 4010691533969396473, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   inputHandler: {fileID: 2167074825120795873}
   rb: {fileID: 8908881362730256760}
-  diceVisual: {fileID: 0}
+  playerCollider: {fileID: 3743699696291195025}
+  diceVisual: {fileID: 9007367666835480809}
   cameraTransform: {fileID: 0}
   playerMovement: {fileID: 8799817095756737780}
-  playerStats: {fileID: 0}
-  animationController: {fileID: 0}
+  playerStats: {fileID: 2770201459991787578}
+  animationController: {fileID: 445742439238547093}
   attackDamage: 1
   attackRange: 1.2
   attackRadius: 1
@@ -1713,6 +1714,11 @@ MonoBehaviour:
   dodgeDistance: 3
   dodgeDuration: 0.3
   dodgeRotationAngle: 90
+  dodgeObstacleLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  collisionSkinWidth: 0.05
+  attack2Window: 0.7
 --- !u!114 &8080105248070464840
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1737,7 +1743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f84e52dbe9cac044d92a799c40db3a03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceFaceDetector
-  diceVisual: {fileID: 0}
+  diceVisual: {fileID: 9007367666835480809}
   alignmentThreshold: 0.85
   facePoints:
   - {fileID: 432040256879362593}
@@ -1759,7 +1765,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceFaceHighlight
   faceDetector: {fileID: 6179546753616966058}
-  diceVisual: {fileID: 0}
+  diceVisual: {fileID: 9007367666835480809}
   highlightColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2639353552832669581
 MonoBehaviour:
@@ -1809,6 +1815,7 @@ MonoBehaviour:
   debugAutoRestore: 0
   destroyOnDeath: 0
   destroyDelay: 1
+  playerStats: {fileID: 2770201459991787578}
 --- !u!114 &5725205679011901335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1824,6 +1831,7 @@ MonoBehaviour:
   diceEquipment: {fileID: 8080105248070464840}
   faceDetector: {fileID: 6179546753616966058}
   playerStats: {fileID: 2770201459991787578}
+  characterHealth: {fileID: 9003325015688878039}
 --- !u!114 &2770201459991787578
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1838,6 +1846,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   baseMoveSpeed: 5
   baseAttackDamage: 1
+  baseAttackSpeed: 1.5
+  baseHealthRegenerationTimer: 3
+  baseResurectionChance: 0
+  baseBlockChance: 0
 --- !u!114 &1454291868051921594
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2019,8 +2031,8 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1544288855263692128}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
+  m_Avatar: {fileID: 9000000, guid: 92f55762d8e773042b532090559db17c, type: 3}
+  m_Controller: {fileID: 9100000, guid: 8fd0547b46d9a3a4cad308918a58c04b, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

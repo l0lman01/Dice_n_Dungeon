@@ -23,6 +23,7 @@ namespace DiceNDungeon.Editor
     {
         public const string Folder = "Assets/_Project/Prefabs/Prototype";
         public const string SettingsPath = Folder + "/PrototypeRoomSettings.asset";
+        public const string PlayerHudPath = Folder + "/Player HUD.prefab"; // teammate HUD canvas copy (hearts, shields)
 
         private const float WallHeight = 6f; // m, invisible walls on the room edges
         private const float SpawnClearance = 1.2f; // m, free radius needed around a spawn point
@@ -50,12 +51,15 @@ namespace DiceNDungeon.Editor
             try
             {
                 GameObject start = Variant(preview, settings, settings.StartRoom, root => SetupStart(root, settings));
-                GameObject end = Variant(preview, settings, settings.EndRoom, root => SetupEnd(root, settings));
+                GameObject end = settings.BossRoom != null
+                    ? Variant(preview, settings, settings.BossRoom, root => SetupBoss(root, settings))
+                    : Variant(preview, settings, settings.EndRoom, root => SetupEnd(root, settings));
                 List<GameObject> rooms = Folder_(settings.RoomsFolder).Select(src => Variant(preview, settings, src,
                     root => AddSpawns(preview, root, settings, false, log))).ToList();
                 List<GameObject> keys = Folder_(settings.KeyRoomsFolder).Select(src => Variant(preview, settings, src,
                     root => AddSpawns(preview, root, settings, true, log))).ToList();
                 AssetDatabase.SaveAssets();
+                RemoveStaleVariants(new[] { start, end }.Concat(rooms).Concat(keys), log);
 
                 string scene = WireOpenScene(settings, start, end, rooms, keys);
                 Debug.Log($"Prototype: {rooms.Count} rooms, {keys.Count} key rooms, start + end rebuilt (x{settings.Scale}, " +
@@ -93,6 +97,9 @@ namespace DiceNDungeon.Editor
             }
             Default("startRoom", "Assets/LD/Room_Start.prefab");
             Default("endRoom", "Assets/LD/Room_End.prefab");
+            Default("bossRoom", "Assets/LD/Room_Boss.prefab");
+            Default("boss", "Assets/Prefab/Enemies/Boss.prefab");
+            Default("player", "Assets/Prefab/Player Character.prefab");
             Default("voidRoom", "Assets/LD/Void.prefab");
             Default("meleeEnemy", "Assets/Prefab/Enemies/MeleeEnemy.prefab");
             Default("rangedEnemy", "Assets/Prefab/Enemies/RangedEnemy.prefab");
@@ -159,6 +166,7 @@ namespace DiceNDungeon.Editor
         private static void SetupStart(GameObject root, PrototypeRoomSettings settings)
         {
             SetField(root.GetComponent<Room>(), "isStartRoom", p => p.boolValue = true);
+            ReplacePlayer(root, settings.Player);
 
             // Health adapter for our UI (CharacterHealthSource lives in Assembly-CSharp, next to the teammate code).
             Type healthSource = Type.GetType("CharacterHealthSource, Assembly-CSharp");
@@ -217,6 +225,114 @@ namespace DiceNDungeon.Editor
             text.alignment = TextAlignment.Center;
             label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             label.AddComponent<Billboard>();
+        }
+
+        /// <summary>
+        /// Swaps the LD room's own (unpacked, outdated) copy of the player for an instance of the player prefab, then
+        /// re-points the links between the player and the room's cameras in both directions.
+        /// </summary>
+        private static void ReplacePlayer(GameObject root, GameObject prefab)
+        {
+            Rigidbody oldBody = root.GetComponentsInChildren<Rigidbody>(true).FirstOrDefault(b => b.CompareTag(PlayerLookup.PlayerTag));
+            if (prefab == null || oldBody == null) return;
+            GameObject old = oldBody.gameObject;
+            if (PrefabUtility.GetCorrespondingObjectFromOriginalSource(old) == prefab) return; // already the prefab
+
+            var fresh = (GameObject)PrefabUtility.InstantiatePrefab(prefab, old.transform.parent);
+            fresh.transform.SetLocalPositionAndRotation(old.transform.localPosition, old.transform.localRotation);
+
+            // Same object in the new player: the root, a root component of the same type, or a child at the same path.
+            Object Map(Object target)
+            {
+                Transform t = target is Component c ? c.transform : ((GameObject)target).transform;
+                string path = AnimationUtility.CalculateTransformPath(t, old.transform);
+                Transform mapped = path.Length == 0 ? fresh.transform : fresh.transform.Find(path);
+                if (mapped == null) mapped = fresh.transform;
+                if (target is GameObject) return mapped.gameObject;
+                Component same = mapped.GetComponent(target.GetType());
+                return same != null ? same : fresh.GetComponent(target.GetType());
+            }
+
+            // 1) The player's links to the room (cameras): copied onto the same components of the new player.
+            foreach (Component oldComponent in old.GetComponents<Component>())
+            {
+                if (oldComponent == null || oldComponent is Transform) continue;
+                Component newComponent = fresh.GetComponent(oldComponent.GetType());
+                if (newComponent == null) continue;
+                var from = new SerializedObject(oldComponent);
+                var to = new SerializedObject(newComponent);
+                SerializedProperty it = from.GetIterator();
+                while (it.Next(true))
+                {
+                    if (it.propertyType != SerializedPropertyType.ObjectReference || it.objectReferenceValue == null) continue;
+                    Transform t = it.objectReferenceValue is Component rc ? rc.transform : it.objectReferenceValue is GameObject rg ? rg.transform : null;
+                    if (t == null || !t.IsChildOf(root.transform) || t.IsChildOf(old.transform)) continue;
+                    SerializedProperty target = to.FindProperty(it.propertyPath);
+                    if (target != null) target.objectReferenceValue = it.objectReferenceValue;
+                }
+                to.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // 2) The room's links to the player (camera target): redirected to the new player.
+            foreach (Component c in root.GetComponentsInChildren<Component>(true))
+            {
+                if (c == null || c is Transform || c.transform.IsChildOf(old.transform) || c.transform.IsChildOf(fresh.transform)) continue;
+                var so = new SerializedObject(c);
+                SerializedProperty it = so.GetIterator();
+                bool changed = false;
+                while (it.Next(true))
+                {
+                    if (it.propertyType != SerializedPropertyType.ObjectReference || it.objectReferenceValue == null) continue;
+                    Transform t = it.objectReferenceValue is Component rc ? rc.transform : it.objectReferenceValue is GameObject rg ? rg.transform : null;
+                    if (t == null || !t.IsChildOf(old.transform)) continue;
+                    it.objectReferenceValue = Map(it.objectReferenceValue);
+                    changed = true;
+                }
+                if (changed) so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            Object.DestroyImmediate(old);
+        }
+
+        /// <summary>Boss arena: the boss in the middle, started on first entry by BossArena, victory when it dies.</summary>
+        private static void SetupBoss(GameObject root, PrototypeRoomSettings settings)
+        {
+            if (settings.Boss == null)
+            {
+                Debug.LogWarning($"Prototype: no boss prefab in {SettingsPath}: the boss room is empty.", settings);
+                return;
+            }
+            var boss = (GameObject)PrefabUtility.InstantiatePrefab(settings.Boss, root.transform);
+            boss.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
+
+            // The prefab points at the player prefab asset: clear it so the boss finds the real player by tag.
+            SetField(Find(boss, "BossMovement"), "target", p => p.objectReferenceValue = null);
+            SetField(Find(boss, "BossHandController"), "playerTarget", p => p.objectReferenceValue = null);
+            SetField(Find(boss, "BossController"), "debugStartFightOnPlay", p => p.boolValue = false);
+
+            Type healthSource = Type.GetType("CharacterHealthSource, Assembly-CSharp");
+            MonoBehaviour health = Find(boss, "CharacterHealth");
+            if (health != null && healthSource != null && health.GetComponent(healthSource) == null)
+                health.gameObject.AddComponent(healthSource);
+
+            Type arenaType = Type.GetType("BossArena, Assembly-CSharp");
+            if (arenaType == null) return;
+            Component arena = root.AddComponent(arenaType);
+            SetField(arena, "boss", p => p.objectReferenceValue = Find(boss, "BossController"));
+            SetField(arena, "victoryChannel", p => p.objectReferenceValue = settings.RunWonChannel);
+        }
+
+        /// <summary>Deletes P_ variants whose LD room no longer exists (renamed or removed by level design).</summary>
+        private static void RemoveStaleVariants(IEnumerable<GameObject> built, List<string> log)
+        {
+            var keep = new HashSet<string>(built.Where(b => b != null).Select(AssetDatabase.GetAssetPath));
+            // Files on disk, not FindAssets: a variant whose source was deleted is a broken prefab that the search skips.
+            foreach (string path in Directory.GetFiles(Folder, "P_*.prefab").Select(f => f.Replace(Path.DirectorySeparatorChar, '/')))
+            {
+                if (keep.Contains(path) || !Path.GetFileName(path).StartsWith("P_")) continue;
+                AssetDatabase.DeleteAsset(path);
+                log.Add($"  removed stale variant {path}");
+            }
         }
 
         /// <summary>Two spawn points on free floor (checked with physics in the preview scene).</summary>
@@ -291,6 +407,19 @@ namespace DiceNDungeon.Editor
             if (linker == null) linker = maker.gameObject.AddComponent<RoomLinker>();
             SetField(linker, "roomSize", p => p.floatValue = settings.RoomSize);
             SetField(linker, "doorMaterial", p => p.objectReferenceValue = settings.DoorMaterial);
+
+            // Enemy drops (teammate DropController) need one RewardSpawner in the scene.
+            Type rewardSpawner = Type.GetType("RewardSpawner, Assembly-CSharp");
+            if (rewardSpawner != null && Object.FindAnyObjectByType(rewardSpawner) == null)
+                new GameObject("Reward Spawner").AddComponent(rewardSpawner);
+
+            // Teammate HUD (hearts, shields, power-up slots): replaces our HP bar.
+            var playerHud = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerHudPath);
+            Type binder = Type.GetType("PlayerHudBinder, Assembly-CSharp");
+            if (playerHud != null && binder != null && Object.FindAnyObjectByType(binder) == null)
+                PrefabUtility.InstantiatePrefab(playerHud, maker.gameObject.scene);
+            var hud = Object.FindAnyObjectByType<UI.HudController>();
+            if (hud != null && playerHud != null) SetField(hud, "showHealthBar", p => p.boolValue = false);
 
             GameObject oldBounds = GameObject.Find("Map Bounds"); // walls of the old side-by-side layout
             if (oldBounds != null) Object.DestroyImmediate(oldBounds);

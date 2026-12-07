@@ -22,8 +22,17 @@ namespace DiceNDungeon.Editor
         [Tooltip("Start room (contains the player and camera).")]
         [SerializeField] private GameObject startRoom; // LD prefab
 
-        [Tooltip("End room (gets the exit pad).")]
+        [Tooltip("End room (gets the exit pad). Used as the level's last room only when there is no boss room.")]
         [SerializeField] private GameObject endRoom; // LD prefab
+
+        [Tooltip("Boss arena: the level's last room when set (the boss is placed in it, beating it wins the run).")]
+        [SerializeField] private GameObject bossRoom; // LD prefab
+
+        [Tooltip("Boss placed in the center of the boss room (teammate BossController prefab).")]
+        [SerializeField] private GameObject boss; // enemy prefab
+
+        [Tooltip("Player prefab put in the start room in place of the LD room's own copy of the player (keeps it up to date).")]
+        [SerializeField] private GameObject player; // player prefab
 
         [Tooltip("Filler for empty grid cells.")]
         [SerializeField] private GameObject voidRoom; // LD prefab
@@ -69,6 +78,9 @@ namespace DiceNDungeon.Editor
         public string KeyRoomsFolder => keyRoomsFolder;
         public GameObject StartRoom => startRoom;
         public GameObject EndRoom => endRoom;
+        public GameObject BossRoom => bossRoom;
+        public GameObject Boss => boss;
+        public GameObject Player => player;
         public GameObject VoidRoom => voidRoom;
         public float BaseRoomSize => baseRoomSize;
         public float Scale => scale;

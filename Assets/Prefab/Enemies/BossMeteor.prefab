@@ -193,4 +193,4 @@ MonoBehaviour:
   impactDamage: 1
   playerTag: Player
   groundTelegraphPrefab: {fileID: 4442534020116207877, guid: c73aad1ae7c036c498dd574b1083d5de, type: 3}
-  impactEffectPrefab: {fileID: 5930400181261631520, guid: 6c8af630e060d894097d897974cd8437, type: 3}
+  impactEffectPrefab: {fileID: 2396787413425474240, guid: 7b02a3e6c19ba1f4f8590558d710f5ed, type: 3}

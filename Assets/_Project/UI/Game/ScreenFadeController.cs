@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using DiceNDungeon.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -37,9 +36,9 @@ namespace DiceNDungeon.UI
         private void OnFade(FadeRequest request)
         {
             if (screenFade == null) return;
-            // Data-driven values (duration and alpha come from the request); the look itself is in GameUI.uss.
-            screenFade.style.transitionDuration = new List<TimeValue> { new(request.Seconds, TimeUnit.Second) };
-            screenFade.style.opacity = request.Alpha;
+            // Data-driven fade (alpha and duration come from the request), animated from code: USS transitions
+            // didn't play in the WebGL build. The look itself is in GameUI.uss.
+            UiFade.To(screenFade, request.Alpha, request.Seconds);
         }
     }
 }

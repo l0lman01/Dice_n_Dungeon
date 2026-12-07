@@ -351,6 +351,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2175493136356969655, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175493136356969655, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 2310681972467367332, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
       propertyPath: m_LocalScale.x
       value: 2
@@ -372,6 +380,14 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7974411186797771909, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8295175503429602142, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8295175503429602142, guid: 7033e65b2db648d4cbff4d7d726f1cac, type: 3}
       propertyPath: m_LocalScale.z
       value: 2
       objectReference: {fileID: 0}

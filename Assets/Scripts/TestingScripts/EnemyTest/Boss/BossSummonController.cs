@@ -276,7 +276,18 @@ public class BossSummonController : MonoBehaviour
                 break;
         }
 
-        return AreaOrigin.TransformPoint(localOffset);
+        // Fix: AreaOrigin defaults to the boss, which rises 8 m in phase 2, so summons spawned in the air
+        // (SpecialEnemy freezes its Y position and stayed up there, out of reach: phase 2 never ended).
+        // Snap the point to the first static, non-trigger surface below it.
+        Vector3 point = AreaOrigin.TransformPoint(localOffset);
+        float best = float.NegativeInfinity;
+        foreach (RaycastHit hit in Physics.RaycastAll(point + Vector3.up * 2f, Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.rigidbody != null) continue; // characters, boss, projectiles
+            if (hit.point.y > best) best = hit.point.y;
+        }
+        if (!float.IsNegativeInfinity(best)) point.y = best;
+        return point;
     }
 
     // --------------------------------------------------

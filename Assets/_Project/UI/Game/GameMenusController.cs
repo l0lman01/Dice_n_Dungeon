@@ -100,6 +100,9 @@ namespace DiceNDungeon.UI
             root.Q<Button>("pauseControlsButton").clicked += () => OpenFromPause(controls);
             root.Q<Button>("pauseMainMenuButton").clicked += GoToMainMenu;
             root.Q<Button>("pauseQuitButton").clicked += GameFlow.Quit;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            root.Q<Button>("pauseQuitButton").AddToClassList("is-hidden"); // a browser tab can't be quit
+#endif
             root.Q<Button>("retryButton").clicked += GameFlow.ReloadCurrentScene;
             root.Q<Button>("gameOverMainMenuButton").clicked += GoToMainMenu;
             root.Q<Button>("playAgainButton").clicked += GameFlow.ReloadCurrentScene;

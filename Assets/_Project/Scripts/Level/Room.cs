@@ -37,6 +37,7 @@ namespace DiceNDungeon.Level
 
         private Bounds? bounds;
         private FloorShape floor;
+        private RoomWalkInZone walkInZone;
         private static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         /// <summary>
@@ -54,14 +55,14 @@ namespace DiceNDungeon.Level
         private void Start()
         {
             Bounds area = WorldBounds; // measured now, before any enemy spawns inside
-            if (enterOnWalkIn)
+            if (enterOnWalkIn && !isStartRoom)
             {
-                float ground = area.min.y;
+                float ground = transform.position.y; // the root is at floor level (decor can hang far below it)
                 var walkIn = new Bounds(
                     new Vector3(area.center.x, ground + walkInHeight * 0.5f, area.center.z),
                     new Vector3(Mathf.Max(0.5f, area.size.x - 2f * walkInInset), walkInHeight,
                                 Mathf.Max(0.5f, area.size.z - 2f * walkInInset)));
-                RoomWalkInZone.Create(this, walkIn);
+                walkInZone = RoomWalkInZone.Create(this, walkIn);
             }
             if (isStartRoom) Enter();
         }
@@ -108,6 +109,9 @@ namespace DiceNDungeon.Level
         {
             if (Visited) return;
             Visited = true;
+            // The walk-in trigger is only needed for the first entry; removing it keeps enemy projectiles
+            // (destroyed by any trigger they touch) from vanishing as soon as they are fired inside the room.
+            if (walkInZone != null) Destroy(walkInZone.gameObject);
             foreach (EnemySpawnPoint point in GetComponentsInChildren<EnemySpawnPoint>()) point.Spawn();
             FirstEntered?.Invoke(this);
         }

@@ -48,6 +48,13 @@ public class BossHandController : MonoBehaviour
         if (isActive)
             return;
 
+        // Fix: find the player by tag when no target is set (boss placed in a generated room).
+        if (playerTarget == null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) playerTarget = player.transform;
+        }
+
         if (leftHand == null || rightHand == null || playerTarget == null)
         {
             Debug.LogWarning("BossHandController: Missing references.", this);
@@ -68,8 +75,9 @@ public class BossHandController : MonoBehaviour
             attackRoutine = null;
         }
 
-        leftHand.ResetHand();
-        rightHand.ResetHand();
+        // Fix: null checks (StopAttacks is also called on death / phase change).
+        if (leftHand != null) leftHand.ResetHand();
+        if (rightHand != null) rightHand.ResetHand();
     }
 
     private IEnumerator AttackLoop()

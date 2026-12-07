@@ -5,6 +5,10 @@
     <Style src="../Map/Map.uss"/>
     <ui:VisualElement name="gameUiRoot" picking-mode="Ignore" class="screen">
         <ui:VisualElement name="hud" picking-mode="Ignore" class="hud">
+            <ui:VisualElement name="bossPanel" picking-mode="Ignore" class="hud__boss is-hidden">
+                <ui:Label name="bossName" text="Boss" class="hud__boss-name"/>
+                <ui:ProgressBar name="bossBar" title="" low-value="0" high-value="1" value="1" class="hud__boss-bar"/>
+            </ui:VisualElement>
             <ui:VisualElement name="minimapHost" picking-mode="Ignore" class="map-host map-host--mini is-hidden"/>
             <ui:VisualElement picking-mode="Ignore" class="hud__bottom">
                 <ui:VisualElement name="facePanel" class="hud__face">

@@ -79,6 +79,33 @@
     background-color: var(--color-danger);
 }
 
+/* Boss HP bar: top center, shown during a boss fight (HudController + IBossFight). */
+.hud__boss {
+    position: absolute;
+    top: 96px; /* below the teammate HUD's face slots */
+    left: 20%;
+    right: 20%;
+    align-items: center;
+    padding: var(--spacing-md);
+    background-color: var(--color-overlay);
+    border-radius: var(--radius);
+}
+
+.hud__boss-name {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--color-danger);
+}
+
+.hud__boss-bar {
+    align-self: stretch;
+    margin: 4px 0;
+}
+
+.hud__boss-bar .unity-progress-bar__progress {
+    background-color: var(--color-danger);
+}
+
 .game-over__title {
     color: var(--color-danger);
 }
@@ -109,7 +136,7 @@
     color: var(--color-accent);
 }
 
-/* Room transition fade: full-screen black, opacity driven by ScreenFadeController (duration from the request). */
+/* Room transition fade: full-screen black, opacity animated by ScreenFadeController (UiFade). */
 .screen-fade {
     position: absolute;
     left: 0;
@@ -118,6 +145,4 @@
     bottom: 0;
     background-color: rgb(0, 0, 0);
     opacity: 0;
-    transition-property: opacity;
-    transition-timing-function: ease-in-out;
 }
